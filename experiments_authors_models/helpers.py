@@ -1,19 +1,19 @@
-"""Вспомогательные функции для experiments.ipynb: загрузка модели, меши, декодирование, тестовые формы, рисование."""
+"""Helper functions for experiments.ipynb: loading models, meshes, decoding, test shapes, drawing."""
 import sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent))  # корень форка: models_ae.py, models_class_cond.py
+sys.path.insert(0, str(HERE.parent))  # root of the fork: models_ae.py, models_class_cond.py
 import numpy as np, torch, trimesh, mcubes
 import fps_compat
-fps_compat.install()       # torch_cluster.fps, работающая и на MPS (до импорта кода авторов!)
+fps_compat.install()       # torch_cluster.fps that also works on MPS (before importing the authors' code!)
 import models_ae
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 
 def get_device(name=None):
-    """Выбирает устройство: заданное имя, иначе cuda, иначе mps, иначе cpu."""
+    """Picks a device: the given name, else cuda, else mps, else cpu."""
     if name:
         return torch.device(name)
     if torch.cuda.is_available():
@@ -24,7 +24,7 @@ def get_device(name=None):
 
 
 def sync(dev):
-    """Ждёт окончания асинхронных вычислений на GPU (нужно для честного замера времени)."""
+    """Waits for asynchronous GPU work to finish (needed for fair timing)."""
     if dev.type == "mps":
         torch.mps.synchronize()
     elif dev.type == "cuda":
@@ -32,7 +32,7 @@ def sync(dev):
 
 
 def load_ae(name, pth, dev, N=2048):
-    """Создаёт автоэнкодер авторов по имени, загружает веса из .pth и переносит на устройство."""
+    """Builds the authors' autoencoder by name, loads weights from .pth and moves it to the device."""
     model = getattr(models_ae, name)(N=N)
     ckpt = torch.load(pth, map_location="cpu", weights_only=False)
     model.load_state_dict(ckpt["model"], strict=True)
@@ -40,7 +40,7 @@ def load_ae(name, pth, dev, N=2048):
 
 
 def normalize_mesh(mesh, half_extent=1.0):
-    """Центр bbox в 0, максимальная полуось = half_extent."""
+    """Bounding box centre at 0, largest half-extent = half_extent."""
     mesh = mesh.copy()
     lo, hi = mesh.bounds
     mesh.apply_translation(-(lo + hi) / 2)
@@ -49,13 +49,13 @@ def normalize_mesh(mesh, half_extent=1.0):
 
 
 def sample_surface(mesh, n=2048, seed=0):
-    """Равномерно сэмплирует n точек с поверхности меша, возвращает тензор (1, n, 3)."""
+    """Samples n points uniformly from the mesh surface, returns a (1, n, 3) tensor."""
     pts, _ = trimesh.sample.sample_surface(mesh, n, seed=seed)
     return torch.from_numpy(pts.astype(np.float32))[None]
 
 
 def make_grid(density):
-    """Строит регулярную сетку (density+1)^3 узлов в кубе [-1,1]^3 как список точек (1, N, 3)."""
+    """Regular grid of (density+1)^3 nodes in the cube [-1,1]^3 as a list of points (1, N, 3)."""
     lin = np.linspace(-1, 1, density + 1)
     xv, yv, zv = np.meshgrid(lin, lin, lin)
     return torch.from_numpy(np.stack([xv, yv, zv]).astype(np.float32)).view(3, -1).T[None]
@@ -63,14 +63,14 @@ def make_grid(density):
 
 @torch.no_grad()
 def encode(model, pc):
-    """Кодирует облако точек в латентное множество (у KL-версии берёт сам латент z)."""
+    """Encodes a point cloud into a latent set (for the KL version, takes the latent z itself)."""
     out = model.encode(pc)
-    return out[1] if isinstance(out, tuple) else out   # KL-версия возвращает (kl, z)
+    return out[1] if isinstance(out, tuple) else out   # the KL version returns (kl, z)
 
 
 @torch.no_grad()
 def decode_chunked(model, z, queries, chunk=32768):
-    """Декодер с разбиением точек-запросов на куски (латенты обрабатываются один раз)."""
+    """Decoder with query points split into chunks (latents are processed once)."""
     x = model.proj(z) if hasattr(model, "proj") else z
     for sa, ff in model.layers:
         x = sa(x) + x
@@ -84,18 +84,18 @@ def decode_chunked(model, z, queries, chunk=32768):
 
 
 def volume_to_mesh(logits, density):
-    """Превращает логиты на сетке в меш через marching cubes (уровень 0) в координатах [-1,1]."""
+    """Turns grid logits into a mesh with marching cubes (level 0) in [-1,1] coordinates."""
     vol = logits.view(density + 1, density + 1, density + 1).permute(1, 0, 2).float().cpu().numpy()
     verts, faces = mcubes.marching_cubes(vol, 0)
     verts = verts * (2.0 / density) - 1.0
     return trimesh.Trimesh(verts, faces)
 
 
-# ---------- реальные формы ShapeNet (выборка, скачанная с Kaggle) ----------
+# ---------- real ShapeNet shapes (sample downloaded from Kaggle) ----------
 
 
 def load_shapenet_sample(root="sample40", category="02691156", limit=None):
-    """Читает выборку форм ShapeNet: облако поверхности (около 30 тыс. точек), умноженное на масштаб формы."""
+    """Reads a ShapeNet sample: surface cloud (about 30k points) multiplied by the shape scale."""
     root = Path(root)
     if not root.is_absolute():
         root = HERE / root
@@ -109,41 +109,41 @@ def load_shapenet_sample(root="sample40", category="02691156", limit=None):
 
 
 def cloud_to_input(points, n=2048, seed=0):
-    """Случайные n точек облака как вход энкодера: тензор (1, n, 3) на выбранном устройстве."""
+    """n random points of the cloud as encoder input: a (1, n, 3) tensor."""
     idx = np.random.default_rng(seed).choice(len(points), n, replace=False)
     return torch.from_numpy(points[idx])[None]
 
 
 def cloud_to_mesh_distance(points, mesh, n=20000, seed=0):
-    """Расстояние Чамфера между эталонным облаком точек и мешем реконструкции (сумма двух средних расстояний)."""
+    """Chamfer distance between a reference point cloud and a reconstructed mesh (sum of two mean distances)."""
     from scipy.spatial import cKDTree
     b, _ = trimesh.sample.sample_surface(mesh, n, seed=seed)
     a = points[np.random.default_rng(seed).choice(len(points), min(n, len(points)), replace=False)]
     return float(cKDTree(b).query(a)[0].mean() + cKDTree(a).query(b)[0].mean())
 
 
-# ---------- тестовые формы ----------
+# ---------- test shapes ----------
 
 
 def box(ext, pos):
-    """Параллелепипед с размерами ext и центром в pos."""
+    """Box with size ext and centre pos."""
     b = trimesh.creation.box(extents=ext)
     b.apply_translation(pos)
     return b
 
 
 def simple_chair():
-    """Стул из параллелепипедов: сиденье, спинка и четыре ножки."""
-    parts = [box([1, .1, 1], [0, 0, 0]),                      # сиденье
-             box([1, 1, .1], [0, .55, -.45])]                 # спинка
+    """Chair made of boxes: seat, back and four legs."""
+    parts = [box([1, .1, 1], [0, 0, 0]),                      # seat
+             box([1, 1, .1], [0, .55, -.45])]                 # back
     for sx in (-.45, .45):
         for sz in (-.45, .45):
-            parts.append(box([.1, .6, .1], [sx, -.35, sz]))   # ножки
+            parts.append(box([.1, .6, .1], [sx, -.35, sz]))   # legs
     return trimesh.util.concatenate(parts)
 
 
 def shapes():
-    """Словарь тестовых форм: стул из боксов, тор, капсула, икосфера."""
+    """Dictionary of test shapes: box chair, torus, capsule, icosphere."""
     return {
         "chair_boxes": simple_chair(),
         "torus": trimesh.creation.torus(1.0, 0.35, major_sections=48, minor_sections=24),
@@ -152,11 +152,11 @@ def shapes():
     }
 
 
-# ---------- рисование ----------
+# ---------- drawing ----------
 
 
 def draw(ax, mesh, title="", elev=20, azim=35):
-    """Рисует меш на 3D-осях с простой подсветкой по нормалям граней."""
+    """Draws a mesh on 3D axes with simple shading by face normals."""
     v, f = mesh.vertices, mesh.faces
     tri = v[f]
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -167,12 +167,12 @@ def draw(ax, mesh, title="", elev=20, azim=35):
     pc = Poly3DCollection(tri, facecolors=col, edgecolors="none")
     ax.add_collection3d(pc)
     ax.set_xlim(-1, 1); ax.set_ylim(-1, 1); ax.set_zlim(-1, 1)
-    ax.set_box_aspect((1, 1, 1)); ax.view_init(elev, azim, vertical_axis="y"); ax.axis("off")  # в ShapeNet «вверх» = ось y
+    ax.set_box_aspect((1, 1, 1)); ax.view_init(elev, azim, vertical_axis="y"); ax.axis("off")  # in ShapeNet "up" is the y axis
     ax.set_title(title, fontsize=9)
 
 
 def grid_figure(rows, path, cols_titles):
-    """rows: [(имя, [mesh, mesh, ...])]"""
+    """rows: [(name, [mesh, mesh, ...])]"""
     nr, nc = len(rows), len(rows[0][1])
     fig = plt.figure(figsize=(3 * nc, 3 * nr))
     for i, (name, meshes) in enumerate(rows):
@@ -182,11 +182,11 @@ def grid_figure(rows, path, cols_titles):
     plt.tight_layout(); fig.savefig(path, dpi=110); plt.close(fig)
 
 
-# ---------- метрики и статистика ----------
+# ---------- metrics and statistics ----------
 
 
 def chamfer(mesh_a, mesh_b, n=20000, seed=0):
-    """Расстояние Чамфера между двумя мешами: сумма двух средних расстояний (как в eval.py авторов)."""
+    """Chamfer distance between two meshes: sum of two mean distances (as in the authors' eval.py)."""
     from scipy.spatial import cKDTree
     a, _ = trimesh.sample.sample_surface(mesh_a, n, seed=seed)
     b, _ = trimesh.sample.sample_surface(mesh_b, n, seed=seed + 1)
@@ -195,7 +195,7 @@ def chamfer(mesh_a, mesh_b, n=20000, seed=0):
 
 @torch.no_grad()
 def posterior_stats(model, pc):
-    """Для KL-автоэнкодера: возвращает (mu, sigma, z) для одного облака (каждый тензор 512 x C0)."""
+    """For the KL autoencoder: returns (mu, sigma, z) for one cloud (each tensor 512 x C0)."""
     cap = {}
     h1 = model.mean_fc.register_forward_hook(lambda m, i, o: cap.__setitem__("mu", o))
     h2 = model.logvar_fc.register_forward_hook(lambda m, i, o: cap.__setitem__("lv", o))
@@ -205,9 +205,9 @@ def posterior_stats(model, pc):
     return mu.cpu(), sigma.cpu(), z[0].cpu()
 
 
-# ---------- генерация (стадия 2: диффузия по категории) ----------
+# ---------- generation (stage 2: class-conditional diffusion) ----------
 
-# номера категорий в порядке синсетов ShapeNet (как в category_ids у авторов; расшифровка стандартная)
+# category numbers in the order of ShapeNet synsets (as category_ids in the authors' code; standard names)
 CATEGORIES = ["airplane", "ashcan", "bag", "basket", "bathtub", "bed", "bench", "birdhouse", "bookshelf", "bottle",
               "bowl", "bus", "cabinet", "camera", "can", "cap", "car", "cellphone", "chair", "clock", "keyboard",
               "dishwasher", "display", "earphone", "faucet", "file", "guitar", "helmet", "jar", "knife", "lamp",
@@ -217,7 +217,7 @@ CATEGORIES = ["airplane", "ashcan", "bag", "basket", "bathtub", "bed", "bench", 
 
 
 def load_dm(name="kl_d512_m512_l8_d24_edm", pth="weights/class_cond_kl_d512_m512_l8_d24_edm.pth"):
-    """Условная по категории диффузионная модель авторов. Остаётся на CPU: их семплер считает в float64, а MPS его не умеет."""
+    """The authors' class-conditional diffusion model. Stays on the CPU: their sampler uses float64, which MPS does not support."""
     import models_class_cond
     dm = getattr(models_class_cond, name)()
     ckpt = torch.load(pth, map_location="cpu", weights_only=False)
@@ -227,7 +227,7 @@ def load_dm(name="kl_d512_m512_l8_d24_edm", pth="weights/class_cond_kl_d512_m512
 
 @torch.no_grad()
 def sample_codes(dm, category, seeds):
-    """Шум -> 18 шагов Хойна (35 вызовов денойзера) -> коды z (len(seeds) x 512 x 8). Считается на CPU."""
+    """Noise -> 18 Heun steps (35 denoiser calls) -> codes z (len(seeds) x 512 x 8). Runs on the CPU."""
     cat = CATEGORIES.index(category) if isinstance(category, str) else int(category)
     cond = torch.full((len(seeds),), cat, dtype=torch.long)
     return dm.sample(cond=cond, batch_seeds=torch.as_tensor(seeds)).float()
@@ -260,12 +260,12 @@ def sample_with_steps(dm, category, seed=0):
     final = models_class_cond.edm_sampler(recorder, noise, torch.tensor([cat]), randn_like=gen.randn_like)
     return final.float(), recorder.calls
 
-# ---------- исследование латентов и диффузии ----------
+# ---------- studying the latents and the diffusion ----------
 
 
 @torch.no_grad()
 def encode_with_positions(model, pc, seed=0):
-    """Энкодер, возвращающий ещё и точки, из которых FPS взял запросы: словарь mu, sigma, z, pos (по 512 штук)."""
+    """Encoder that also returns the points FPS picked as queries: dict mu, sigma, z, pos (512 each)."""
     torch.manual_seed(seed)
     B, N, D = pc.shape
     flat = pc.reshape(B * N, D)
@@ -283,7 +283,7 @@ def encode_with_positions(model, pc, seed=0):
 
 @torch.no_grad()
 def decoder_attention(model, z, queries):
-    """Веса cross-attention декодера: для каждой точки-запроса распределение по латентам, форма (1, Q, 512)."""
+    """Decoder cross-attention weights: for each query point a distribution over latents, shape (1, Q, 512)."""
     x = model.proj(z)
     for sa, ff in model.layers:
         x = sa(x) + x
@@ -296,7 +296,7 @@ def decoder_attention(model, z, queries):
 
 
 def mesh_from_code(model, code, density=64):
-    """Декодирует код в меш; если поле нигде не меняет знак, возвращает None."""
+    """Decodes a code into a mesh; returns None if the field never changes sign."""
     logits = decode_chunked(model, code, make_grid(density).to(code.device))
     if not (logits.min() < 0 < logits.max()):
         return None
@@ -304,7 +304,7 @@ def mesh_from_code(model, code, density=64):
 
 
 def show_row(meshes, titles, size=3, cols=None):
-    """Рисует меши в одну или несколько строк; None выводится как пустая клетка."""
+    """Draws meshes in one or more rows; None is shown as an empty cell."""
     cols = cols or len(meshes)
     rows = -(-len(meshes) // cols)
     fig = plt.figure(figsize=(size * cols, size * rows))
@@ -320,21 +320,21 @@ def show_row(meshes, titles, size=3, cols=None):
 
 
 def make_noise(dm, seed):
-    """Начальный шум диффузии для заданного сида (1 x n_latents x channels), как в коде авторов."""
+    """Initial diffusion noise for a given seed (1 x n_latents x channels), as in the authors' code."""
     import models_class_cond
     gen = models_class_cond.StackedRandomGenerator(torch.device("cpu"), [seed])
     return gen.randn([1, dm.n_latents, dm.channels], device=torch.device("cpu"))
 
 
 def category_embedding(dm, category):
-    """Вектор категории (1 x 1 x 512) из таблицы эмбеддингов денойзера."""
+    """Category vector (1 x 1 x 512) from the denoiser's embedding table."""
     cat = CATEGORIES.index(category) if isinstance(category, str) else int(category)
     return dm.category_emb(torch.tensor([cat])).unsqueeze(1).detach()
 
 
 @torch.no_grad()
 def sample_from_noise(dm, noise, cond, num_steps=18, euler=False):
-    """Семплер Хойна (как у авторов) или Эйлера из заданного шума; cond: номер категории или готовый вектор."""
+    """Heun sampler (as in the authors' code) or Euler sampler from a given noise; cond: category number or a ready vector."""
     import models_class_cond
     if torch.is_tensor(cond) and cond.dtype == torch.long:
         pass
@@ -354,7 +354,7 @@ def sample_from_noise(dm, noise, cond, num_steps=18, euler=False):
 
 
 def slerp(a, b, alpha):
-    """Сферическая интерполяция двух шумов одинаковой формы (хранит длину, как у гауссова шума)."""
+    """Spherical interpolation of two noises of the same shape (keeps the norm, as for Gaussian noise)."""
     af, bf = a.flatten(), b.flatten()
     omega = torch.acos((af / af.norm() * bf / bf.norm()).sum().clamp(-1, 1))
     return (torch.sin((1 - alpha) * omega) * a + torch.sin(alpha * omega) * b) / torch.sin(omega)
@@ -362,7 +362,7 @@ def slerp(a, b, alpha):
 
 @torch.no_grad()
 def denoiser_error(dm, y, label, sigma, seed=0):
-    """Средний квадрат ошибки денойзера на кодах y (B x M x C) при уровне шума sigma (метка категории label)."""
+    """Mean squared error of the denoiser on codes y (B x M x C) at noise level sigma (category label)."""
     torch.manual_seed(seed)
     y = y.cpu()
     n = torch.randn_like(y) * sigma

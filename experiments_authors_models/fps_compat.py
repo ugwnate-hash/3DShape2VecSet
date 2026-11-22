@@ -1,15 +1,15 @@
-"""torch_cluster.fps, которая работает на Mac (MPS) так же, как оригинал.
+"""torch_cluster.fps that works on a Mac (MPS) the same way as the original.
 
-Оригинальный fps из torch_cluster умеет только CPU/CUDA (на MPS падает с assert), а код авторов
-вызывает его прямо на тензорах устройства. Здесь:
-  * если torch_cluster установлен (на Mac: `pip install --no-build-isolation torch_cluster`,
-    собирается только CPU-версия), берём ЕГО fps, но запускаем на CPU, а результат возвращаем на
-    исходное устройство. Поведение и результаты те же, что у оригинала;
-  * если не установлен, используем чистую реализацию на PyTorch (fps_torch) с теми же правилами:
-    число точек на облако = ceil(ratio * n), старт либо случайная точка (random_start=True, как в
-    оригинале по умолчанию), либо индекс 0; при равных расстояниях выбирается первая точка;
-    batch предполагается отсортированным по возрастанию.
-Подключение: fps_compat.install() ДО импорта кода авторов (`from torch_cluster import fps`).
+The original fps from torch_cluster supports only CPU/CUDA (it fails with an assert on MPS), and the
+authors' code calls it directly on device tensors. Here:
+  * if torch_cluster is installed (on a Mac: `pip install --no-build-isolation torch_cluster`,
+    only the CPU version builds), we use ITS fps, but run it on the CPU and return the result to the
+    original device. Behaviour and results are the same as the original;
+  * if it is not installed, we use a pure PyTorch implementation (fps_torch) with the same rules:
+    number of points per cloud = ceil(ratio * n), start at a random point (random_start=True, the
+    original default) or at index 0; on equal distances the first point is chosen;
+    batch is assumed to be sorted in ascending order.
+Usage: call fps_compat.install() BEFORE importing the authors' code (`from torch_cluster import fps`).
 """
 import math
 import sys
@@ -20,13 +20,13 @@ import torch
 try:
     import torch_cluster as _tc
     _real_fps = _tc.fps
-except Exception:          # библиотеки нет или она не импортируется
+except Exception:          # the library is missing or cannot be imported
     _tc = None
     _real_fps = None
 
 
 def fps_torch(src, batch=None, ratio=None, random_start=True, batch_size=None, ptr=None):
-    """Чистая реализация farthest point sampling (результат на CPU, индексы в src)."""
+    """Pure farthest point sampling (result on the CPU, indices into src)."""
     src = src.cpu()
     if ratio is None:
         ratio = 0.5
@@ -51,14 +51,14 @@ def fps_torch(src, batch=None, ratio=None, random_start=True, batch_size=None, p
         idx[0] = cur
         for i in range(1, m):
             dist = torch.minimum(dist, ((y - y[cur]) ** 2).sum(-1))
-            cur = int(dist.argmax())            # при равенстве — первая точка
+            cur = int(dist.argmax())            # on a tie, the first point
             idx[i] = cur
         out.append(idx + lo)
     return torch.cat(out) if out else torch.empty(0, dtype=torch.long)
 
 
 def fps(src, batch=None, ratio=None, random_start=True, batch_size=None, ptr=None):
-    """Как torch_cluster.fps, но принимает тензоры с любого устройства (в том числе MPS)."""
+    """Like torch_cluster.fps, but accepts tensors on any device (including MPS)."""
     dev = src.device
     src_c = src.cpu()
     batch_c = batch.cpu() if batch is not None else None
@@ -72,7 +72,7 @@ def fps(src, batch=None, ratio=None, random_start=True, batch_size=None, ptr=Non
 
 
 def install():
-    """Подменяет torch_cluster.fps на нашу обёртку (или создаёт модуль torch_cluster, если его нет)."""
+    """Replaces torch_cluster.fps with our wrapper (or creates a torch_cluster module if there is none)."""
     if _tc is not None:
         _tc.fps = fps
     else:
