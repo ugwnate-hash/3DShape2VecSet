@@ -1,0 +1,387 @@
+W1125 13:08:38.847000 178 torch/distributed/run.py:851] 
+W1125 13:08:38.847000 178 torch/distributed/run.py:851] *****************************************
+W1125 13:08:38.847000 178 torch/distributed/run.py:851] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1125 13:08:38.847000 178 torch/distributed/run.py:851] *****************************************
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795612135.459132     187 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1795612135.459128     188 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+/usr/local/lib/python3.13/dist-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+/usr/local/lib/python3.13/dist-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+| distributed init (rank 1): env://, gpu 1
+| distributed init (rank 0): env://, gpu 0
+/usr/local/lib/python3.13/dist-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1125 13:09:03.136914775 ProcessGroupNCCL.cpp:5188] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+[13:09:04.752845] job dir: /tmp/run/3DShape2VecSet
+[13:09:04.753044] Namespace(batch_size=64,
+epochs=40,
+accum_iter=4,
+model='kl_d512_m256_l2_d8',
+point_cloud_size=2048,
+amp=True,
+clip_grad=None,
+weight_decay=0.01,
+lr=None,
+blr=0.0001,
+layer_decay=0.75,
+min_lr=1e-06,
+warmup_epochs=2,
+data_path='/tmp/run/data',
+categories='02691156,03001627',
+output_dir='/kaggle/working/output/ae/kl_d512_m256_l2_d8',
+log_dir='/kaggle/working/output/ae/kl_d512_m256_l2_d8',
+device='cuda',
+seed=0,
+resume='/kaggle/input/notebooks/nathanugwonali38/3dshape2vecset-training/output/ae/kl_d512_m256_l2_d8/checkpoint-36-it628.pth',
+start_epoch=0,
+start_iter=0,
+save_every_epochs=1,
+save_every_steps=200,
+max_hours=11.0,
+eval=False,
+dist_eval=False,
+num_workers=2,
+pin_mem=False,
+world_size=2,
+local_rank=-1,
+dist_on_itp=False,
+dist_url='env://',
+rank=0,
+gpu=0,
+distributed=True,
+dist_backend='nccl')
+[13:09:04.756693] ['02691156', '03001627']
+[13:09:04.767617] ['02691156', '03001627']
+[13:09:04.770864] Sampler_train = <__main__.SkippingSampler object at 0x78d88f2ba3c0>
+[13:09:05.123352] Model = KLAutoEncoder(
+  (cross_attend_blocks): ModuleList(
+    (0): PreNorm(
+      (fn): Attention(
+        (to_q): Linear(in_features=512, out_features=512, bias=False)
+        (to_kv): Linear(in_features=512, out_features=1024, bias=False)
+        (to_out): Linear(in_features=512, out_features=512, bias=True)
+        (drop_path): Identity()
+      )
+      (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (norm_context): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (1): PreNorm(
+      (fn): FeedForward(
+        (net): Sequential(
+          (0): Linear(in_features=512, out_features=4096, bias=True)
+          (1): GEGLU()
+          (2): Linear(in_features=2048, out_features=512, bias=True)
+        )
+        (drop_path): Identity()
+      )
+      (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+  )
+  (point_embed): PointEmbed(
+    (mlp): Linear(in_features=51, out_features=512, bias=True)
+  )
+  (layers): ModuleList(
+    (0-7): 8 x ModuleList(
+      (0): PreNorm(
+        (fn): Attention(
+          (to_q): Linear(in_features=512, out_features=512, bias=False)
+          (to_kv): Linear(in_features=512, out_features=1024, bias=False)
+          (to_out): Linear(in_features=512, out_features=512, bias=True)
+          (drop_path): DropPath(drop_prob=0.100)
+        )
+        (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      )
+      (1): PreNorm(
+        (fn): FeedForward(
+          (net): Sequential(
+            (0): Linear(in_features=512, out_features=4096, bias=True)
+            (1): GEGLU()
+            (2): Linear(in_features=2048, out_features=512, bias=True)
+          )
+          (drop_path): DropPath(drop_prob=0.100)
+        )
+        (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      )
+    )
+  )
+  (decoder_cross_attn): PreNorm(
+    (fn): Attention(
+      (to_q): Linear(in_features=512, out_features=512, bias=False)
+      (to_kv): Linear(in_features=512, out_features=1024, bias=False)
+      (to_out): Linear(in_features=512, out_features=512, bias=True)
+      (drop_path): Identity()
+    )
+    (norm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    (norm_context): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+  )
+  (to_outputs): Linear(in_features=512, out_features=1, bias=True)
+  (proj): Linear(in_features=2, out_features=512, bias=True)
+  (mean_fc): Linear(in_features=512, out_features=2, bias=True)
+  (logvar_fc): Linear(in_features=512, out_features=2, bias=True)
+)
+[13:09:05.123546] number of params (M): 38.90
+[13:09:05.123638] base lr: 1.00e-04
+[13:09:05.123705] actual lr: 2.00e-04
+[13:09:05.123748] accumulate grad iterations: 4
+[13:09:05.123791] effective batch size: 512
+/tmp/run/3DShape2VecSet/util/misc.py:251: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  self._scaler = torch.cuda.amp.GradScaler()
+/tmp/run/3DShape2VecSet/util/misc.py:251: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  self._scaler = torch.cuda.amp.GradScaler()
+[13:09:05.144066] criterion = BCEWithLogitsLoss()
+[13:09:18.731341] Resume checkpoint /kaggle/input/notebooks/nathanugwonali38/3dshape2vecset-training/output/ae/kl_d512_m256_l2_d8/checkpoint-36-it628.pth
+[13:09:18.825524] With optim & sched! Continuing at epoch 36, iteration 628
+[13:09:18.848457] Start training for 40 epochs
+[13:09:18.849599] log_dir: /kaggle/working/output/ae/kl_d512_m256_l2_d8
+[13:09:34.594851] Epoch: [36]  [  0/623]  eta: 2:43:24  lr: 0.000005  loss: 0.0680 (0.0680)  loss_vol: 0.0221 (0.0221)  loss_near: 0.4258 (0.4258)  loss_kl: 3.3588 (3.3588)  iou: 0.7531 (0.7531)  time: 15.7374  data: 13.8215  max mem: 9224
+[13:11:34.091051] Epoch: [36]  [ 20/623]  eta: 1:04:43  lr: 0.000005  loss: 0.0718 (0.0713)  loss_vol: 0.0243 (0.0242)  loss_near: 0.4350 (0.4380)  loss_kl: 3.3430 (3.3473)  iou: 0.7502 (0.7525)  time: 5.9747  data: 5.1936  max mem: 9533
+[13:13:09.739332] Epoch: [36]  [ 40/623]  eta: 0:54:42  lr: 0.000005  loss: 0.0712 (0.0719)  loss_vol: 0.0241 (0.0247)  loss_near: 0.4397 (0.4389)  loss_kl: 3.3571 (3.3529)  iou: 0.7553 (0.7519)  time: 4.7823  data: 3.0512  max mem: 9533
+[13:14:21.481905] Epoch: [36]  [ 60/623]  eta: 0:46:33  lr: 0.000005  loss: 0.0713 (0.0719)  loss_vol: 0.0247 (0.0244)  loss_near: 0.4418 (0.4407)  loss_kl: 3.3619 (3.3514)  iou: 0.7452 (0.7504)  time: 3.5870  data: 1.7463  max mem: 9533
+[13:15:20.534628] Epoch: [36]  [ 80/623]  eta: 0:40:24  lr: 0.000005  loss: 0.0709 (0.0716)  loss_vol: 0.0234 (0.0242)  loss_near: 0.4414 (0.4406)  loss_kl: 3.3362 (3.3479)  iou: 0.7503 (0.7506)  time: 2.9526  data: 2.1318  max mem: 9533
+[13:16:00.550350] Epoch: [36]  [100/623]  eta: 0:34:40  lr: 0.000005  loss: 0.0722 (0.0718)  loss_vol: 0.0246 (0.0244)  loss_near: 0.4429 (0.4404)  loss_kl: 3.3500 (3.3506)  iou: 0.7579 (0.7512)  time: 2.0007  data: 1.1409  max mem: 9533
+[13:16:43.461136] Epoch: [36]  [120/623]  eta: 0:30:48  lr: 0.000005  loss: 0.0727 (0.0719)  loss_vol: 0.0251 (0.0245)  loss_near: 0.4400 (0.4407)  loss_kl: 3.3773 (3.3556)  iou: 0.7489 (0.7515)  time: 2.1455  data: 1.0527  max mem: 9533
+[13:17:13.402341] Epoch: [36]  [140/623]  eta: 0:27:05  lr: 0.000005  loss: 0.0715 (0.0720)  loss_vol: 0.0244 (0.0245)  loss_near: 0.4381 (0.4406)  loss_kl: 3.3585 (3.3572)  iou: 0.7394 (0.7506)  time: 1.4970  data: 0.7248  max mem: 9533
+[13:17:37.269903] Epoch: [36]  [160/623]  eta: 0:23:53  lr: 0.000005  loss: 0.0727 (0.0721)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4409 (0.4409)  loss_kl: 3.3479 (3.3560)  iou: 0.7485 (0.7503)  time: 1.1933  data: 0.4154  max mem: 9533
+[13:17:58.760996] Epoch: [36]  [180/623]  eta: 0:21:12  lr: 0.000005  loss: 0.0699 (0.0719)  loss_vol: 0.0231 (0.0245)  loss_near: 0.4346 (0.4403)  loss_kl: 3.3589 (3.3569)  iou: 0.7481 (0.7507)  time: 1.0745  data: 0.2695  max mem: 9533
+[13:18:17.654616] Epoch: [36]  [200/623]  eta: 0:18:53  lr: 0.000005  loss: 0.0753 (0.0721)  loss_vol: 0.0259 (0.0246)  loss_near: 0.4470 (0.4413)  loss_kl: 3.3815 (3.3600)  iou: 0.7364 (0.7497)  time: 0.9446  data: 0.1679  max mem: 9533
+[13:18:33.257759] Epoch: [36]  [220/623]  eta: 0:16:50  lr: 0.000005  loss: 0.0723 (0.0721)  loss_vol: 0.0252 (0.0247)  loss_near: 0.4408 (0.4411)  loss_kl: 3.3795 (3.3606)  iou: 0.7505 (0.7499)  time: 0.7801  data: 0.0050  max mem: 9533
+[13:18:48.884719] Epoch: [36]  [240/623]  eta: 0:15:05  lr: 0.000005  loss: 0.0711 (0.0721)  loss_vol: 0.0235 (0.0246)  loss_near: 0.4404 (0.4412)  loss_kl: 3.3651 (3.3607)  iou: 0.7365 (0.7493)  time: 0.7813  data: 0.0046  max mem: 9533
+[13:19:04.536881] Epoch: [36]  [260/623]  eta: 0:13:34  lr: 0.000005  loss: 0.0724 (0.0722)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4454 (0.4417)  loss_kl: 3.3587 (3.3610)  iou: 0.7320 (0.7482)  time: 0.7825  data: 0.0043  max mem: 9533
+[13:19:20.196793] Epoch: [36]  [280/623]  eta: 0:12:13  lr: 0.000005  loss: 0.0690 (0.0720)  loss_vol: 0.0224 (0.0245)  loss_near: 0.4328 (0.4412)  loss_kl: 3.3171 (3.3589)  iou: 0.7493 (0.7481)  time: 0.7829  data: 0.0041  max mem: 9533
+[13:19:35.938049] Epoch: [36]  [300/623]  eta: 0:11:02  lr: 0.000005  loss: 0.0716 (0.0720)  loss_vol: 0.0253 (0.0245)  loss_near: 0.4339 (0.4410)  loss_kl: 3.3372 (3.3585)  iou: 0.7485 (0.7481)  time: 0.7870  data: 0.0039  max mem: 9533
+[13:19:51.661340] Epoch: [36]  [320/623]  eta: 0:09:57  lr: 0.000005  loss: 0.0738 (0.0721)  loss_vol: 0.0262 (0.0246)  loss_near: 0.4455 (0.4412)  loss_kl: 3.3510 (3.3587)  iou: 0.7475 (0.7478)  time: 0.7861  data: 0.0035  max mem: 9533
+[13:20:07.389794] Epoch: [36]  [340/623]  eta: 0:08:58  lr: 0.000005  loss: 0.0710 (0.0721)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4446 (0.4414)  loss_kl: 3.3561 (3.3590)  iou: 0.7500 (0.7478)  time: 0.7864  data: 0.0037  max mem: 9533
+[13:20:23.142906] Epoch: [36]  [360/623]  eta: 0:08:03  lr: 0.000004  loss: 0.0735 (0.0722)  loss_vol: 0.0255 (0.0247)  loss_near: 0.4419 (0.4415)  loss_kl: 3.3849 (3.3601)  iou: 0.7549 (0.7480)  time: 0.7876  data: 0.0037  max mem: 9533
+[13:20:38.903588] Epoch: [36]  [380/623]  eta: 0:07:13  lr: 0.000004  loss: 0.0740 (0.0722)  loss_vol: 0.0257 (0.0247)  loss_near: 0.4449 (0.4417)  loss_kl: 3.3771 (3.3608)  iou: 0.7413 (0.7476)  time: 0.7880  data: 0.0037  max mem: 9533
+[13:20:54.670341] Epoch: [36]  [400/623]  eta: 0:06:26  lr: 0.000004  loss: 0.0727 (0.0723)  loss_vol: 0.0251 (0.0247)  loss_near: 0.4414 (0.4416)  loss_kl: 3.3571 (3.3608)  iou: 0.7591 (0.7479)  time: 0.7883  data: 0.0034  max mem: 9533
+[13:21:10.447473] Epoch: [36]  [420/623]  eta: 0:05:43  lr: 0.000004  loss: 0.0729 (0.0723)  loss_vol: 0.0249 (0.0248)  loss_near: 0.4445 (0.4417)  loss_kl: 3.3640 (3.3606)  iou: 0.7435 (0.7478)  time: 0.7888  data: 0.0035  max mem: 9533
+[13:21:26.254700] Epoch: [36]  [440/623]  eta: 0:05:01  lr: 0.000004  loss: 0.0716 (0.0723)  loss_vol: 0.0243 (0.0248)  loss_near: 0.4430 (0.4418)  loss_kl: 3.3390 (3.3598)  iou: 0.7452 (0.7479)  time: 0.7903  data: 0.0034  max mem: 9533
+[13:21:42.080346] Epoch: [36]  [460/623]  eta: 0:04:22  lr: 0.000004  loss: 0.0708 (0.0723)  loss_vol: 0.0242 (0.0248)  loss_near: 0.4357 (0.4416)  loss_kl: 3.3413 (3.3592)  iou: 0.7497 (0.7480)  time: 0.7912  data: 0.0034  max mem: 9533
+[13:21:57.886068] Epoch: [36]  [480/623]  eta: 0:03:45  lr: 0.000004  loss: 0.0728 (0.0723)  loss_vol: 0.0251 (0.0248)  loss_near: 0.4452 (0.4418)  loss_kl: 3.3887 (3.3599)  iou: 0.7503 (0.7480)  time: 0.7902  data: 0.0035  max mem: 9533
+[13:22:13.683841] Epoch: [36]  [500/623]  eta: 0:03:10  lr: 0.000004  loss: 0.0709 (0.0723)  loss_vol: 0.0242 (0.0248)  loss_near: 0.4389 (0.4417)  loss_kl: 3.3581 (3.3597)  iou: 0.7479 (0.7480)  time: 0.7898  data: 0.0033  max mem: 9533
+[13:22:29.521058] Epoch: [36]  [520/623]  eta: 0:02:36  lr: 0.000004  loss: 0.0732 (0.0723)  loss_vol: 0.0260 (0.0248)  loss_near: 0.4379 (0.4417)  loss_kl: 3.3508 (3.3600)  iou: 0.7446 (0.7479)  time: 0.7918  data: 0.0034  max mem: 9533
+[13:22:45.337688] Epoch: [36]  [540/623]  eta: 0:02:03  lr: 0.000004  loss: 0.0741 (0.0724)  loss_vol: 0.0258 (0.0249)  loss_near: 0.4486 (0.4420)  loss_kl: 3.3669 (3.3604)  iou: 0.7327 (0.7475)  time: 0.7908  data: 0.0034  max mem: 9533
+[13:23:01.190614] Epoch: [36]  [560/623]  eta: 0:01:32  lr: 0.000004  loss: 0.0731 (0.0724)  loss_vol: 0.0247 (0.0249)  loss_near: 0.4471 (0.4421)  loss_kl: 3.3618 (3.3605)  iou: 0.7287 (0.7472)  time: 0.7926  data: 0.0035  max mem: 9533
+[13:23:17.022109] Epoch: [36]  [580/623]  eta: 0:01:02  lr: 0.000004  loss: 0.0723 (0.0725)  loss_vol: 0.0249 (0.0249)  loss_near: 0.4454 (0.4422)  loss_kl: 3.3557 (3.3609)  iou: 0.7473 (0.7474)  time: 0.7915  data: 0.0034  max mem: 9533
+[13:23:32.879957] Epoch: [36]  [600/623]  eta: 0:00:32  lr: 0.000004  loss: 0.0714 (0.0725)  loss_vol: 0.0246 (0.0249)  loss_near: 0.4420 (0.4422)  loss_kl: 3.3680 (3.3608)  iou: 0.7522 (0.7475)  time: 0.7928  data: 0.0036  max mem: 9533
+[13:23:48.688341] Epoch: [36]  [620/623]  eta: 0:00:04  lr: 0.000004  loss: 0.0729 (0.0725)  loss_vol: 0.0246 (0.0249)  loss_near: 0.4452 (0.4423)  loss_kl: 3.3748 (3.3613)  iou: 0.7455 (0.7473)  time: 0.7904  data: 0.0035  max mem: 9533
+[13:23:50.264966] Epoch: [36]  [622/623]  eta: 0:00:01  lr: 0.000004  loss: 0.0723 (0.0725)  loss_vol: 0.0244 (0.0249)  loss_near: 0.4455 (0.4423)  loss_kl: 3.3721 (3.3613)  iou: 0.7391 (0.7474)  time: 0.7900  data: 0.0035  max mem: 9533
+[13:23:50.310343] Epoch: [36] Total time: 0:14:31 (1.3988 s / it)
+[13:23:50.314162] Averaged stats: lr: 0.000004  loss: 0.0723 (0.0723)  loss_vol: 0.0244 (0.0248)  loss_near: 0.4455 (0.4419)  loss_kl: 3.3721 (3.3596)  iou: 0.7391 (0.7473)
+[13:23:50.999595] log_dir: /kaggle/working/output/ae/kl_d512_m256_l2_d8
+[13:23:52.948161] Epoch: [37]  [   0/1251]  eta: 0:40:36  lr: 0.000004  loss: 0.0723 (0.0723)  loss_vol: 0.0251 (0.0251)  loss_near: 0.4386 (0.4386)  loss_kl: 3.3360 (3.3360)  iou: 0.7681 (0.7681)  time: 1.9475  data: 1.1529  max mem: 9533
+[13:24:08.703771] Epoch: [37]  [  20/1251]  eta: 0:17:17  lr: 0.000004  loss: 0.0719 (0.0722)  loss_vol: 0.0248 (0.0248)  loss_near: 0.4356 (0.4396)  loss_kl: 3.3381 (3.3487)  iou: 0.7452 (0.7438)  time: 0.7877  data: 0.0033  max mem: 9533
+[13:24:24.559123] Epoch: [37]  [  40/1251]  eta: 0:16:31  lr: 0.000004  loss: 0.0733 (0.0731)  loss_vol: 0.0251 (0.0252)  loss_near: 0.4494 (0.4452)  loss_kl: 3.3711 (3.3566)  iou: 0.7309 (0.7398)  time: 0.7927  data: 0.0036  max mem: 9533
+[13:24:40.409700] Epoch: [37]  [  60/1251]  eta: 0:16:04  lr: 0.000004  loss: 0.0714 (0.0728)  loss_vol: 0.0236 (0.0250)  loss_near: 0.4419 (0.4447)  loss_kl: 3.3501 (3.3568)  iou: 0.7490 (0.7428)  time: 0.7925  data: 0.0035  max mem: 9533
+[13:24:56.217384] Epoch: [37]  [  80/1251]  eta: 0:15:42  lr: 0.000004  loss: 0.0726 (0.0728)  loss_vol: 0.0249 (0.0251)  loss_near: 0.4429 (0.4440)  loss_kl: 3.3761 (3.3605)  iou: 0.7428 (0.7435)  time: 0.7903  data: 0.0036  max mem: 9533
+[13:25:12.013616] Epoch: [37]  [ 100/1251]  eta: 0:15:23  lr: 0.000004  loss: 0.0714 (0.0727)  loss_vol: 0.0243 (0.0250)  loss_near: 0.4381 (0.4431)  loss_kl: 3.3620 (3.3603)  iou: 0.7502 (0.7447)  time: 0.7897  data: 0.0035  max mem: 9533
+[13:25:27.804049] Epoch: [37]  [ 120/1251]  eta: 0:15:04  lr: 0.000004  loss: 0.0728 (0.0726)  loss_vol: 0.0248 (0.0250)  loss_near: 0.4403 (0.4428)  loss_kl: 3.3680 (3.3621)  iou: 0.7476 (0.7454)  time: 0.7895  data: 0.0034  max mem: 9533
+[13:25:43.598239] Epoch: [37]  [ 140/1251]  eta: 0:14:47  lr: 0.000004  loss: 0.0716 (0.0725)  loss_vol: 0.0241 (0.0249)  loss_near: 0.4384 (0.4421)  loss_kl: 3.3630 (3.3619)  iou: 0.7542 (0.7465)  time: 0.7896  data: 0.0034  max mem: 9533
+[13:25:59.419584] Epoch: [37]  [ 160/1251]  eta: 0:14:30  lr: 0.000004  loss: 0.0702 (0.0724)  loss_vol: 0.0235 (0.0248)  loss_near: 0.4374 (0.4419)  loss_kl: 3.3465 (3.3619)  iou: 0.7501 (0.7466)  time: 0.7910  data: 0.0034  max mem: 9533
+[13:26:15.234416] Epoch: [37]  [ 180/1251]  eta: 0:14:13  lr: 0.000004  loss: 0.0720 (0.0724)  loss_vol: 0.0243 (0.0248)  loss_near: 0.4364 (0.4417)  loss_kl: 3.3399 (3.3612)  iou: 0.7352 (0.7464)  time: 0.7907  data: 0.0033  max mem: 9533
+[13:26:31.040751] Epoch: [37]  [ 200/1251]  eta: 0:13:56  lr: 0.000004  loss: 0.0719 (0.0723)  loss_vol: 0.0241 (0.0248)  loss_near: 0.4414 (0.4417)  loss_kl: 3.3475 (3.3601)  iou: 0.7516 (0.7468)  time: 0.7902  data: 0.0033  max mem: 9533
+[13:26:46.838430] Epoch: [37]  [ 220/1251]  eta: 0:13:40  lr: 0.000004  loss: 0.0727 (0.0724)  loss_vol: 0.0246 (0.0248)  loss_near: 0.4420 (0.4418)  loss_kl: 3.3623 (3.3603)  iou: 0.7474 (0.7465)  time: 0.7898  data: 0.0034  max mem: 9533
+[13:27:02.666709] Epoch: [37]  [ 240/1251]  eta: 0:13:23  lr: 0.000004  loss: 0.0739 (0.0725)  loss_vol: 0.0263 (0.0249)  loss_near: 0.4462 (0.4422)  loss_kl: 3.3797 (3.3627)  iou: 0.7494 (0.7467)  time: 0.7913  data: 0.0034  max mem: 9533
+[13:27:18.510238] Epoch: [37]  [ 260/1251]  eta: 0:13:07  lr: 0.000004  loss: 0.0711 (0.0724)  loss_vol: 0.0242 (0.0249)  loss_near: 0.4372 (0.4420)  loss_kl: 3.3434 (3.3618)  iou: 0.7475 (0.7470)  time: 0.7921  data: 0.0035  max mem: 9533
+[13:27:34.340116] Epoch: [37]  [ 280/1251]  eta: 0:12:51  lr: 0.000004  loss: 0.0702 (0.0724)  loss_vol: 0.0238 (0.0248)  loss_near: 0.4382 (0.4418)  loss_kl: 3.3139 (3.3601)  iou: 0.7531 (0.7474)  time: 0.7914  data: 0.0034  max mem: 9533
+[13:27:50.186307] Epoch: [37]  [ 300/1251]  eta: 0:12:35  lr: 0.000004  loss: 0.0728 (0.0724)  loss_vol: 0.0248 (0.0249)  loss_near: 0.4487 (0.4422)  loss_kl: 3.3843 (3.3613)  iou: 0.7529 (0.7475)  time: 0.7923  data: 0.0034  max mem: 9533
+[13:28:06.022810] Epoch: [37]  [ 320/1251]  eta: 0:12:19  lr: 0.000004  loss: 0.0707 (0.0724)  loss_vol: 0.0240 (0.0249)  loss_near: 0.4360 (0.4420)  loss_kl: 3.3477 (3.3617)  iou: 0.7467 (0.7475)  time: 0.7918  data: 0.0033  max mem: 9533
+[13:28:21.833719] Epoch: [37]  [ 340/1251]  eta: 0:12:03  lr: 0.000004  loss: 0.0737 (0.0725)  loss_vol: 0.0259 (0.0249)  loss_near: 0.4460 (0.4421)  loss_kl: 3.3770 (3.3621)  iou: 0.7404 (0.7473)  time: 0.7905  data: 0.0034  max mem: 9533
+[13:28:37.653917] Epoch: [37]  [ 360/1251]  eta: 0:11:47  lr: 0.000003  loss: 0.0740 (0.0725)  loss_vol: 0.0248 (0.0249)  loss_near: 0.4519 (0.4427)  loss_kl: 3.3635 (3.3627)  iou: 0.7362 (0.7467)  time: 0.7910  data: 0.0033  max mem: 9533
+[13:28:53.499178] Epoch: [37]  [ 380/1251]  eta: 0:11:31  lr: 0.000003  loss: 0.0729 (0.0726)  loss_vol: 0.0246 (0.0249)  loss_near: 0.4438 (0.4428)  loss_kl: 3.3683 (3.3628)  iou: 0.7511 (0.7466)  time: 0.7922  data: 0.0036  max mem: 9533
+[13:29:09.348108] Epoch: [37]  [ 400/1251]  eta: 0:11:15  lr: 0.000003  loss: 0.0751 (0.0726)  loss_vol: 0.0268 (0.0250)  loss_near: 0.4422 (0.4428)  loss_kl: 3.3791 (3.3635)  iou: 0.7481 (0.7466)  time: 0.7924  data: 0.0035  max mem: 9533
+[13:29:25.222139] Epoch: [37]  [ 420/1251]  eta: 0:10:59  lr: 0.000003  loss: 0.0725 (0.0726)  loss_vol: 0.0245 (0.0250)  loss_near: 0.4448 (0.4429)  loss_kl: 3.3810 (3.3643)  iou: 0.7401 (0.7465)  time: 0.7936  data: 0.0035  max mem: 9533
+[13:29:41.078195] Epoch: [37]  [ 440/1251]  eta: 0:10:43  lr: 0.000003  loss: 0.0715 (0.0726)  loss_vol: 0.0238 (0.0250)  loss_near: 0.4408 (0.4427)  loss_kl: 3.3494 (3.3642)  iou: 0.7512 (0.7468)  time: 0.7927  data: 0.0034  max mem: 9533
+[13:29:56.932394] Epoch: [37]  [ 460/1251]  eta: 0:10:27  lr: 0.000003  loss: 0.0730 (0.0726)  loss_vol: 0.0249 (0.0250)  loss_near: 0.4435 (0.4427)  loss_kl: 3.3632 (3.3638)  iou: 0.7448 (0.7466)  time: 0.7927  data: 0.0035  max mem: 9533
+[13:30:12.740100] Epoch: [37]  [ 480/1251]  eta: 0:10:11  lr: 0.000003  loss: 0.0707 (0.0725)  loss_vol: 0.0244 (0.0249)  loss_near: 0.4390 (0.4426)  loss_kl: 3.3360 (3.3636)  iou: 0.7565 (0.7470)  time: 0.7903  data: 0.0034  max mem: 9533
+[13:30:28.531745] Epoch: [37]  [ 500/1251]  eta: 0:09:55  lr: 0.000003  loss: 0.0703 (0.0725)  loss_vol: 0.0230 (0.0249)  loss_near: 0.4346 (0.4423)  loss_kl: 3.3488 (3.3632)  iou: 0.7632 (0.7475)  time: 0.7895  data: 0.0034  max mem: 9533
+[13:30:44.325322] Epoch: [37]  [ 520/1251]  eta: 0:09:39  lr: 0.000003  loss: 0.0687 (0.0724)  loss_vol: 0.0217 (0.0248)  loss_near: 0.4363 (0.4421)  loss_kl: 3.3402 (3.3623)  iou: 0.7492 (0.7476)  time: 0.7896  data: 0.0034  max mem: 9533
+[13:31:00.149745] Epoch: [37]  [ 540/1251]  eta: 0:09:23  lr: 0.000003  loss: 0.0710 (0.0723)  loss_vol: 0.0231 (0.0248)  loss_near: 0.4373 (0.4420)  loss_kl: 3.3494 (3.3614)  iou: 0.7400 (0.7476)  time: 0.7912  data: 0.0034  max mem: 9533
+[13:31:15.950133] Epoch: [37]  [ 560/1251]  eta: 0:09:08  lr: 0.000003  loss: 0.0712 (0.0723)  loss_vol: 0.0239 (0.0248)  loss_near: 0.4429 (0.4420)  loss_kl: 3.3620 (3.3616)  iou: 0.7485 (0.7476)  time: 0.7900  data: 0.0034  max mem: 9533
+[13:31:31.747631] Epoch: [37]  [ 580/1251]  eta: 0:08:52  lr: 0.000003  loss: 0.0719 (0.0723)  loss_vol: 0.0242 (0.0248)  loss_near: 0.4379 (0.4420)  loss_kl: 3.3554 (3.3614)  iou: 0.7578 (0.7477)  time: 0.7898  data: 0.0034  max mem: 9533
+[13:31:47.551196] Epoch: [37]  [ 600/1251]  eta: 0:08:36  lr: 0.000003  loss: 0.0710 (0.0723)  loss_vol: 0.0234 (0.0247)  loss_near: 0.4403 (0.4419)  loss_kl: 3.3692 (3.3615)  iou: 0.7501 (0.7478)  time: 0.7901  data: 0.0035  max mem: 9533
+[13:32:03.397555] Epoch: [37]  [ 620/1251]  eta: 0:08:20  lr: 0.000003  loss: 0.0721 (0.0723)  loss_vol: 0.0242 (0.0247)  loss_near: 0.4396 (0.4420)  loss_kl: 3.3680 (3.3623)  iou: 0.7460 (0.7478)  time: 0.7923  data: 0.0033  max mem: 9533
+[13:32:19.241477] Epoch: [37]  [ 640/1251]  eta: 0:08:04  lr: 0.000003  loss: 0.0711 (0.0723)  loss_vol: 0.0241 (0.0247)  loss_near: 0.4367 (0.4419)  loss_kl: 3.3720 (3.3626)  iou: 0.7510 (0.7478)  time: 0.7921  data: 0.0034  max mem: 9533
+[13:32:35.066715] Epoch: [37]  [ 660/1251]  eta: 0:07:48  lr: 0.000003  loss: 0.0730 (0.0723)  loss_vol: 0.0250 (0.0248)  loss_near: 0.4388 (0.4419)  loss_kl: 3.3502 (3.3630)  iou: 0.7432 (0.7479)  time: 0.7912  data: 0.0035  max mem: 9533
+[13:32:50.876093] Epoch: [37]  [ 680/1251]  eta: 0:07:32  lr: 0.000003  loss: 0.0718 (0.0723)  loss_vol: 0.0244 (0.0247)  loss_near: 0.4430 (0.4419)  loss_kl: 3.3447 (3.3630)  iou: 0.7462 (0.7478)  time: 0.7904  data: 0.0034  max mem: 9533
+[13:33:06.703889] Epoch: [37]  [ 700/1251]  eta: 0:07:16  lr: 0.000003  loss: 0.0727 (0.0723)  loss_vol: 0.0245 (0.0247)  loss_near: 0.4399 (0.4417)  loss_kl: 3.3444 (3.3630)  iou: 0.7531 (0.7482)  time: 0.7913  data: 0.0033  max mem: 9533
+[13:33:22.535113] Epoch: [37]  [ 720/1251]  eta: 0:07:00  lr: 0.000003  loss: 0.0719 (0.0723)  loss_vol: 0.0242 (0.0247)  loss_near: 0.4441 (0.4418)  loss_kl: 3.3476 (3.3627)  iou: 0.7326 (0.7479)  time: 0.7915  data: 0.0034  max mem: 9533
+[13:33:38.353308] Epoch: [37]  [ 740/1251]  eta: 0:06:45  lr: 0.000003  loss: 0.0737 (0.0723)  loss_vol: 0.0253 (0.0247)  loss_near: 0.4439 (0.4419)  loss_kl: 3.3681 (3.3630)  iou: 0.7411 (0.7477)  time: 0.7909  data: 0.0034  max mem: 9533
+[13:33:54.171710] Epoch: [37]  [ 760/1251]  eta: 0:06:29  lr: 0.000003  loss: 0.0725 (0.0723)  loss_vol: 0.0250 (0.0248)  loss_near: 0.4435 (0.4420)  loss_kl: 3.3603 (3.3635)  iou: 0.7408 (0.7476)  time: 0.7909  data: 0.0034  max mem: 9533
+[13:34:09.988250] Epoch: [37]  [ 780/1251]  eta: 0:06:13  lr: 0.000003  loss: 0.0720 (0.0723)  loss_vol: 0.0249 (0.0248)  loss_near: 0.4427 (0.4420)  loss_kl: 3.3900 (3.3638)  iou: 0.7597 (0.7476)  time: 0.7908  data: 0.0035  max mem: 9533
+[13:34:26.320665] Epoch: [37]  [ 800/1251]  eta: 0:05:57  lr: 0.000003  loss: 0.0714 (0.0723)  loss_vol: 0.0241 (0.0248)  loss_near: 0.4421 (0.4421)  loss_kl: 3.3644 (3.3639)  iou: 0.7448 (0.7476)  time: 0.8166  data: 0.0034  max mem: 9533
+[13:34:42.176166] Epoch: [37]  [ 820/1251]  eta: 0:05:41  lr: 0.000003  loss: 0.0732 (0.0723)  loss_vol: 0.0253 (0.0248)  loss_near: 0.4417 (0.4421)  loss_kl: 3.3722 (3.3643)  iou: 0.7467 (0.7476)  time: 0.7927  data: 0.0033  max mem: 9533
+[13:34:58.033978] Epoch: [37]  [ 840/1251]  eta: 0:05:25  lr: 0.000003  loss: 0.0725 (0.0724)  loss_vol: 0.0249 (0.0248)  loss_near: 0.4457 (0.4421)  loss_kl: 3.3303 (3.3638)  iou: 0.7332 (0.7472)  time: 0.7928  data: 0.0033  max mem: 9533
+[13:35:13.893085] Epoch: [37]  [ 860/1251]  eta: 0:05:10  lr: 0.000003  loss: 0.0724 (0.0724)  loss_vol: 0.0250 (0.0248)  loss_near: 0.4407 (0.4421)  loss_kl: 3.3322 (3.3635)  iou: 0.7480 (0.7472)  time: 0.7929  data: 0.0034  max mem: 9533
+[13:35:29.728509] Epoch: [37]  [ 880/1251]  eta: 0:04:54  lr: 0.000003  loss: 0.0703 (0.0723)  loss_vol: 0.0232 (0.0248)  loss_near: 0.4361 (0.4420)  loss_kl: 3.3385 (3.3632)  iou: 0.7549 (0.7473)  time: 0.7917  data: 0.0034  max mem: 9533
+[13:35:45.573904] Epoch: [37]  [ 900/1251]  eta: 0:04:38  lr: 0.000003  loss: 0.0692 (0.0723)  loss_vol: 0.0224 (0.0247)  loss_near: 0.4351 (0.4418)  loss_kl: 3.3508 (3.3631)  iou: 0.7570 (0.7476)  time: 0.7922  data: 0.0034  max mem: 9533
+[13:36:01.396790] Epoch: [37]  [ 920/1251]  eta: 0:04:22  lr: 0.000003  loss: 0.0720 (0.0723)  loss_vol: 0.0257 (0.0248)  loss_near: 0.4418 (0.4419)  loss_kl: 3.3718 (3.3634)  iou: 0.7528 (0.7476)  time: 0.7911  data: 0.0036  max mem: 9533
+[13:36:17.199818] Epoch: [37]  [ 940/1251]  eta: 0:04:06  lr: 0.000003  loss: 0.0725 (0.0723)  loss_vol: 0.0249 (0.0248)  loss_near: 0.4437 (0.4418)  loss_kl: 3.3663 (3.3636)  iou: 0.7528 (0.7477)  time: 0.7901  data: 0.0034  max mem: 9533
+[13:36:33.009347] Epoch: [37]  [ 960/1251]  eta: 0:03:50  lr: 0.000003  loss: 0.0727 (0.0723)  loss_vol: 0.0235 (0.0248)  loss_near: 0.4418 (0.4419)  loss_kl: 3.3509 (3.3634)  iou: 0.7374 (0.7476)  time: 0.7904  data: 0.0035  max mem: 9533
+[13:36:48.832222] Epoch: [37]  [ 980/1251]  eta: 0:03:34  lr: 0.000003  loss: 0.0717 (0.0723)  loss_vol: 0.0248 (0.0248)  loss_near: 0.4408 (0.4419)  loss_kl: 3.3692 (3.3635)  iou: 0.7507 (0.7477)  time: 0.7911  data: 0.0034  max mem: 9533
+[13:37:04.684053] Epoch: [37]  [1000/1251]  eta: 0:03:18  lr: 0.000003  loss: 0.0696 (0.0723)  loss_vol: 0.0228 (0.0247)  loss_near: 0.4361 (0.4418)  loss_kl: 3.3441 (3.3630)  iou: 0.7448 (0.7477)  time: 0.7925  data: 0.0035  max mem: 9533
+[13:37:20.540380] Epoch: [37]  [1020/1251]  eta: 0:03:03  lr: 0.000003  loss: 0.0701 (0.0723)  loss_vol: 0.0234 (0.0247)  loss_near: 0.4426 (0.4417)  loss_kl: 3.3512 (3.3630)  iou: 0.7510 (0.7478)  time: 0.7928  data: 0.0035  max mem: 9533
+[13:37:36.376803] Epoch: [37]  [1040/1251]  eta: 0:02:47  lr: 0.000003  loss: 0.0724 (0.0723)  loss_vol: 0.0245 (0.0247)  loss_near: 0.4411 (0.4417)  loss_kl: 3.3663 (3.3629)  iou: 0.7452 (0.7478)  time: 0.7918  data: 0.0033  max mem: 9533
+[13:37:52.206029] Epoch: [37]  [1060/1251]  eta: 0:02:31  lr: 0.000003  loss: 0.0734 (0.0723)  loss_vol: 0.0255 (0.0248)  loss_near: 0.4403 (0.4418)  loss_kl: 3.3954 (3.3636)  iou: 0.7478 (0.7479)  time: 0.7914  data: 0.0034  max mem: 9533
+[13:38:08.027823] Epoch: [37]  [1080/1251]  eta: 0:02:15  lr: 0.000003  loss: 0.0705 (0.0722)  loss_vol: 0.0236 (0.0247)  loss_near: 0.4337 (0.4416)  loss_kl: 3.3547 (3.3634)  iou: 0.7588 (0.7481)  time: 0.7910  data: 0.0034  max mem: 9533
+[13:38:23.849239] Epoch: [37]  [1100/1251]  eta: 0:01:59  lr: 0.000003  loss: 0.0717 (0.0722)  loss_vol: 0.0243 (0.0247)  loss_near: 0.4373 (0.4416)  loss_kl: 3.3718 (3.3635)  iou: 0.7542 (0.7482)  time: 0.7910  data: 0.0035  max mem: 9533
+[13:38:39.707122] Epoch: [37]  [1120/1251]  eta: 0:01:43  lr: 0.000003  loss: 0.0709 (0.0722)  loss_vol: 0.0245 (0.0247)  loss_near: 0.4403 (0.4415)  loss_kl: 3.3443 (3.3634)  iou: 0.7476 (0.7482)  time: 0.7928  data: 0.0034  max mem: 9533
+[13:38:55.543087] Epoch: [37]  [1140/1251]  eta: 0:01:27  lr: 0.000002  loss: 0.0721 (0.0722)  loss_vol: 0.0244 (0.0247)  loss_near: 0.4432 (0.4416)  loss_kl: 3.3807 (3.3635)  iou: 0.7432 (0.7482)  time: 0.7917  data: 0.0035  max mem: 9533
+[13:39:11.401726] Epoch: [37]  [1160/1251]  eta: 0:01:12  lr: 0.000002  loss: 0.0730 (0.0723)  loss_vol: 0.0258 (0.0247)  loss_near: 0.4471 (0.4417)  loss_kl: 3.3904 (3.3642)  iou: 0.7462 (0.7482)  time: 0.7929  data: 0.0036  max mem: 9533
+[13:39:27.276631] Epoch: [37]  [1180/1251]  eta: 0:00:56  lr: 0.000002  loss: 0.0720 (0.0723)  loss_vol: 0.0247 (0.0247)  loss_near: 0.4391 (0.4417)  loss_kl: 3.3676 (3.3642)  iou: 0.7433 (0.7481)  time: 0.7937  data: 0.0034  max mem: 9533
+[13:39:43.116175] Epoch: [37]  [1200/1251]  eta: 0:00:40  lr: 0.000002  loss: 0.0715 (0.0723)  loss_vol: 0.0240 (0.0247)  loss_near: 0.4366 (0.4417)  loss_kl: 3.3715 (3.3642)  iou: 0.7433 (0.7481)  time: 0.7919  data: 0.0035  max mem: 9533
+[13:39:58.959538] Epoch: [37]  [1220/1251]  eta: 0:00:24  lr: 0.000002  loss: 0.0720 (0.0722)  loss_vol: 0.0244 (0.0247)  loss_near: 0.4372 (0.4416)  loss_kl: 3.3890 (3.3644)  iou: 0.7548 (0.7481)  time: 0.7921  data: 0.0034  max mem: 9533
+[13:40:14.845603] Epoch: [37]  [1240/1251]  eta: 0:00:08  lr: 0.000002  loss: 0.0725 (0.0723)  loss_vol: 0.0251 (0.0247)  loss_near: 0.4384 (0.4417)  loss_kl: 3.3649 (3.3644)  iou: 0.7496 (0.7481)  time: 0.7942  data: 0.0034  max mem: 9533
+[13:40:22.782761] Epoch: [37]  [1250/1251]  eta: 0:00:00  lr: 0.000002  loss: 0.0738 (0.0723)  loss_vol: 0.0257 (0.0247)  loss_near: 0.4478 (0.4417)  loss_kl: 3.3901 (3.3647)  iou: 0.7339 (0.7480)  time: 0.7944  data: 0.0035  max mem: 9533
+[13:40:22.838175] Epoch: [37] Total time: 0:16:31 (0.7928 s / it)
+[13:40:22.842187] Averaged stats: lr: 0.000002  loss: 0.0738 (0.0722)  loss_vol: 0.0257 (0.0247)  loss_near: 0.4478 (0.4416)  loss_kl: 3.3901 (3.3641)  iou: 0.7339 (0.7480)
+[13:40:23.555029] log_dir: /kaggle/working/output/ae/kl_d512_m256_l2_d8
+[13:40:25.407819] Epoch: [38]  [   0/1251]  eta: 0:38:35  lr: 0.000002  loss: 0.0683 (0.0683)  loss_vol: 0.0219 (0.0219)  loss_near: 0.4311 (0.4311)  loss_kl: 3.2873 (3.2873)  iou: 0.7435 (0.7435)  time: 1.8511  data: 1.0495  max mem: 9533
+[13:40:41.224578] Epoch: [38]  [  20/1251]  eta: 0:17:15  lr: 0.000002  loss: 0.0719 (0.0716)  loss_vol: 0.0249 (0.0243)  loss_near: 0.4415 (0.4398)  loss_kl: 3.3567 (3.3529)  iou: 0.7526 (0.7509)  time: 0.7908  data: 0.0035  max mem: 9533
+[13:40:57.111277] Epoch: [38]  [  40/1251]  eta: 0:16:30  lr: 0.000002  loss: 0.0710 (0.0712)  loss_vol: 0.0240 (0.0240)  loss_near: 0.4380 (0.4388)  loss_kl: 3.3522 (3.3492)  iou: 0.7501 (0.7513)  time: 0.7943  data: 0.0034  max mem: 9533
+[13:41:13.039030] Epoch: [38]  [  60/1251]  eta: 0:16:06  lr: 0.000002  loss: 0.0705 (0.0712)  loss_vol: 0.0231 (0.0240)  loss_near: 0.4390 (0.4390)  loss_kl: 3.3409 (3.3529)  iou: 0.7638 (0.7543)  time: 0.7963  data: 0.0035  max mem: 9533
+[13:41:28.897709] Epoch: [38]  [  80/1251]  eta: 0:15:44  lr: 0.000002  loss: 0.0717 (0.0713)  loss_vol: 0.0242 (0.0240)  loss_near: 0.4384 (0.4398)  loss_kl: 3.3532 (3.3551)  iou: 0.7414 (0.7517)  time: 0.7929  data: 0.0035  max mem: 9533
+[13:41:44.767262] Epoch: [38]  [ 100/1251]  eta: 0:15:25  lr: 0.000002  loss: 0.0731 (0.0714)  loss_vol: 0.0256 (0.0241)  loss_near: 0.4415 (0.4398)  loss_kl: 3.3671 (3.3565)  iou: 0.7462 (0.7505)  time: 0.7934  data: 0.0035  max mem: 9533
+[13:42:00.630077] Epoch: [38]  [ 120/1251]  eta: 0:15:07  lr: 0.000002  loss: 0.0732 (0.0717)  loss_vol: 0.0255 (0.0243)  loss_near: 0.4396 (0.4405)  loss_kl: 3.3599 (3.3610)  iou: 0.7530 (0.7501)  time: 0.7931  data: 0.0035  max mem: 9533
+[13:42:16.478397] Epoch: [38]  [ 140/1251]  eta: 0:14:49  lr: 0.000002  loss: 0.0702 (0.0715)  loss_vol: 0.0239 (0.0242)  loss_near: 0.4325 (0.4398)  loss_kl: 3.3278 (3.3570)  iou: 0.7686 (0.7520)  time: 0.7923  data: 0.0035  max mem: 9533
+[13:42:32.276203] Epoch: [38]  [ 160/1251]  eta: 0:14:32  lr: 0.000002  loss: 0.0722 (0.0718)  loss_vol: 0.0256 (0.0244)  loss_near: 0.4449 (0.4404)  loss_kl: 3.3644 (3.3590)  iou: 0.7420 (0.7500)  time: 0.7898  data: 0.0035  max mem: 9533
+[13:42:48.111814] Epoch: [38]  [ 180/1251]  eta: 0:14:15  lr: 0.000002  loss: 0.0735 (0.0720)  loss_vol: 0.0263 (0.0245)  loss_near: 0.4465 (0.4409)  loss_kl: 3.3922 (3.3611)  iou: 0.7440 (0.7498)  time: 0.7917  data: 0.0034  max mem: 9533
+[13:43:03.971818] Epoch: [38]  [ 200/1251]  eta: 0:13:58  lr: 0.000002  loss: 0.0706 (0.0719)  loss_vol: 0.0234 (0.0245)  loss_near: 0.4384 (0.4406)  loss_kl: 3.3612 (3.3609)  iou: 0.7477 (0.7499)  time: 0.7929  data: 0.0035  max mem: 9533
+[13:43:19.822208] Epoch: [38]  [ 220/1251]  eta: 0:13:42  lr: 0.000002  loss: 0.0726 (0.0720)  loss_vol: 0.0249 (0.0245)  loss_near: 0.4422 (0.4407)  loss_kl: 3.3555 (3.3614)  iou: 0.7539 (0.7502)  time: 0.7925  data: 0.0036  max mem: 9533
+[13:43:35.662152] Epoch: [38]  [ 240/1251]  eta: 0:13:25  lr: 0.000002  loss: 0.0721 (0.0720)  loss_vol: 0.0245 (0.0246)  loss_near: 0.4424 (0.4409)  loss_kl: 3.3861 (3.3623)  iou: 0.7411 (0.7493)  time: 0.7919  data: 0.0035  max mem: 9533
+[13:43:51.506251] Epoch: [38]  [ 260/1251]  eta: 0:13:09  lr: 0.000002  loss: 0.0723 (0.0721)  loss_vol: 0.0249 (0.0247)  loss_near: 0.4385 (0.4408)  loss_kl: 3.3946 (3.3644)  iou: 0.7543 (0.7499)  time: 0.7921  data: 0.0034  max mem: 9533
+[13:44:07.335127] Epoch: [38]  [ 280/1251]  eta: 0:12:53  lr: 0.000002  loss: 0.0708 (0.0721)  loss_vol: 0.0235 (0.0246)  loss_near: 0.4404 (0.4407)  loss_kl: 3.3550 (3.3636)  iou: 0.7378 (0.7495)  time: 0.7914  data: 0.0034  max mem: 9533
+[13:44:23.136134] Epoch: [38]  [ 300/1251]  eta: 0:12:36  lr: 0.000002  loss: 0.0709 (0.0720)  loss_vol: 0.0241 (0.0246)  loss_near: 0.4344 (0.4405)  loss_kl: 3.3643 (3.3634)  iou: 0.7594 (0.7503)  time: 0.7900  data: 0.0036  max mem: 9533
+[13:44:38.900570] Epoch: [38]  [ 320/1251]  eta: 0:12:20  lr: 0.000002  loss: 0.0709 (0.0719)  loss_vol: 0.0232 (0.0245)  loss_near: 0.4382 (0.4403)  loss_kl: 3.3467 (3.3623)  iou: 0.7557 (0.7503)  time: 0.7881  data: 0.0034  max mem: 9533
+[13:44:54.688153] Epoch: [38]  [ 340/1251]  eta: 0:12:04  lr: 0.000002  loss: 0.0721 (0.0719)  loss_vol: 0.0247 (0.0245)  loss_near: 0.4377 (0.4403)  loss_kl: 3.3519 (3.3617)  iou: 0.7646 (0.7509)  time: 0.7893  data: 0.0035  max mem: 9533
+[13:45:10.517261] Epoch: [38]  [ 360/1251]  eta: 0:11:48  lr: 0.000002  loss: 0.0739 (0.0720)  loss_vol: 0.0262 (0.0246)  loss_near: 0.4441 (0.4404)  loss_kl: 3.3834 (3.3629)  iou: 0.7497 (0.7506)  time: 0.7914  data: 0.0035  max mem: 9533
+[13:45:26.343941] Epoch: [38]  [ 380/1251]  eta: 0:11:32  lr: 0.000002  loss: 0.0691 (0.0718)  loss_vol: 0.0223 (0.0245)  loss_near: 0.4344 (0.4401)  loss_kl: 3.3403 (3.3618)  iou: 0.7489 (0.7504)  time: 0.7913  data: 0.0033  max mem: 9533
+[13:45:42.179529] Epoch: [38]  [ 400/1251]  eta: 0:11:16  lr: 0.000002  loss: 0.0721 (0.0719)  loss_vol: 0.0253 (0.0245)  loss_near: 0.4413 (0.4402)  loss_kl: 3.3769 (3.3623)  iou: 0.7434 (0.7502)  time: 0.7917  data: 0.0035  max mem: 9533
+[13:45:58.014903] Epoch: [38]  [ 420/1251]  eta: 0:11:00  lr: 0.000002  loss: 0.0728 (0.0719)  loss_vol: 0.0252 (0.0246)  loss_near: 0.4419 (0.4402)  loss_kl: 3.3757 (3.3628)  iou: 0.7553 (0.7503)  time: 0.7917  data: 0.0034  max mem: 9533
+[13:46:13.838855] Epoch: [38]  [ 440/1251]  eta: 0:10:44  lr: 0.000002  loss: 0.0725 (0.0720)  loss_vol: 0.0247 (0.0246)  loss_near: 0.4427 (0.4403)  loss_kl: 3.3652 (3.3631)  iou: 0.7414 (0.7500)  time: 0.7911  data: 0.0036  max mem: 9533
+[13:46:29.670171] Epoch: [38]  [ 460/1251]  eta: 0:10:28  lr: 0.000002  loss: 0.0703 (0.0719)  loss_vol: 0.0230 (0.0245)  loss_near: 0.4367 (0.4403)  loss_kl: 3.3636 (3.3629)  iou: 0.7500 (0.7502)  time: 0.7915  data: 0.0034  max mem: 9533
+[13:46:45.490096] Epoch: [38]  [ 480/1251]  eta: 0:10:12  lr: 0.000002  loss: 0.0709 (0.0719)  loss_vol: 0.0231 (0.0245)  loss_near: 0.4417 (0.4404)  loss_kl: 3.3549 (3.3629)  iou: 0.7510 (0.7502)  time: 0.7909  data: 0.0034  max mem: 9533
+[13:47:01.333216] Epoch: [38]  [ 500/1251]  eta: 0:09:56  lr: 0.000002  loss: 0.0714 (0.0719)  loss_vol: 0.0239 (0.0245)  loss_near: 0.4348 (0.4403)  loss_kl: 3.3526 (3.3630)  iou: 0.7504 (0.7504)  time: 0.7921  data: 0.0035  max mem: 9533
+[13:47:17.163797] Epoch: [38]  [ 520/1251]  eta: 0:09:40  lr: 0.000002  loss: 0.0723 (0.0719)  loss_vol: 0.0245 (0.0245)  loss_near: 0.4399 (0.4402)  loss_kl: 3.3431 (3.3624)  iou: 0.7513 (0.7506)  time: 0.7915  data: 0.0034  max mem: 9533
+[13:47:33.032609] Epoch: [38]  [ 540/1251]  eta: 0:09:24  lr: 0.000002  loss: 0.0730 (0.0720)  loss_vol: 0.0252 (0.0246)  loss_near: 0.4483 (0.4405)  loss_kl: 3.3737 (3.3630)  iou: 0.7401 (0.7500)  time: 0.7934  data: 0.0034  max mem: 9533
+[13:47:48.861209] Epoch: [38]  [ 560/1251]  eta: 0:09:08  lr: 0.000002  loss: 0.0715 (0.0720)  loss_vol: 0.0247 (0.0246)  loss_near: 0.4356 (0.4405)  loss_kl: 3.3782 (3.3639)  iou: 0.7498 (0.7499)  time: 0.7914  data: 0.0035  max mem: 9533
+[13:48:04.689601] Epoch: [38]  [ 580/1251]  eta: 0:08:52  lr: 0.000002  loss: 0.0746 (0.0720)  loss_vol: 0.0254 (0.0246)  loss_near: 0.4466 (0.4406)  loss_kl: 3.3818 (3.3647)  iou: 0.7406 (0.7497)  time: 0.7914  data: 0.0035  max mem: 9533
+[13:48:20.570575] Epoch: [38]  [ 600/1251]  eta: 0:08:36  lr: 0.000002  loss: 0.0710 (0.0720)  loss_vol: 0.0241 (0.0246)  loss_near: 0.4353 (0.4406)  loss_kl: 3.3710 (3.3648)  iou: 0.7518 (0.7498)  time: 0.7940  data: 0.0035  max mem: 9533
+[13:48:36.402113] Epoch: [38]  [ 620/1251]  eta: 0:08:20  lr: 0.000002  loss: 0.0717 (0.0720)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4409 (0.4406)  loss_kl: 3.3647 (3.3648)  iou: 0.7521 (0.7499)  time: 0.7915  data: 0.0035  max mem: 9533
+[13:48:52.268300] Epoch: [38]  [ 640/1251]  eta: 0:08:04  lr: 0.000002  loss: 0.0706 (0.0720)  loss_vol: 0.0243 (0.0246)  loss_near: 0.4347 (0.4406)  loss_kl: 3.3677 (3.3650)  iou: 0.7544 (0.7500)  time: 0.7933  data: 0.0034  max mem: 9533
+[13:49:08.152226] Epoch: [38]  [ 660/1251]  eta: 0:07:49  lr: 0.000002  loss: 0.0701 (0.0720)  loss_vol: 0.0230 (0.0246)  loss_near: 0.4311 (0.4404)  loss_kl: 3.3796 (3.3651)  iou: 0.7587 (0.7502)  time: 0.7941  data: 0.0034  max mem: 9533
+[13:49:23.986930] Epoch: [38]  [ 680/1251]  eta: 0:07:33  lr: 0.000002  loss: 0.0718 (0.0720)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4376 (0.4404)  loss_kl: 3.3570 (3.3646)  iou: 0.7419 (0.7502)  time: 0.7917  data: 0.0035  max mem: 9533
+[13:49:39.809733] Epoch: [38]  [ 700/1251]  eta: 0:07:17  lr: 0.000002  loss: 0.0715 (0.0720)  loss_vol: 0.0239 (0.0246)  loss_near: 0.4355 (0.4404)  loss_kl: 3.3622 (3.3645)  iou: 0.7449 (0.7502)  time: 0.7911  data: 0.0036  max mem: 9533
+[13:49:55.636229] Epoch: [38]  [ 720/1251]  eta: 0:07:01  lr: 0.000002  loss: 0.0728 (0.0720)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4428 (0.4405)  loss_kl: 3.3682 (3.3645)  iou: 0.7402 (0.7500)  time: 0.7913  data: 0.0034  max mem: 9533
+[13:50:11.489958] Epoch: [38]  [ 740/1251]  eta: 0:06:45  lr: 0.000002  loss: 0.0732 (0.0720)  loss_vol: 0.0250 (0.0246)  loss_near: 0.4417 (0.4405)  loss_kl: 3.3658 (3.3650)  iou: 0.7548 (0.7500)  time: 0.7926  data: 0.0034  max mem: 9533
+[13:50:27.323348] Epoch: [38]  [ 760/1251]  eta: 0:06:29  lr: 0.000002  loss: 0.0711 (0.0720)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4377 (0.4405)  loss_kl: 3.3670 (3.3652)  iou: 0.7448 (0.7499)  time: 0.7916  data: 0.0034  max mem: 9533
+[13:50:43.186696] Epoch: [38]  [ 780/1251]  eta: 0:06:13  lr: 0.000002  loss: 0.0725 (0.0720)  loss_vol: 0.0253 (0.0246)  loss_near: 0.4436 (0.4406)  loss_kl: 3.3955 (3.3658)  iou: 0.7470 (0.7498)  time: 0.7931  data: 0.0035  max mem: 9533
+[13:50:59.668879] Epoch: [38]  [ 800/1251]  eta: 0:05:58  lr: 0.000002  loss: 0.0721 (0.0721)  loss_vol: 0.0253 (0.0246)  loss_near: 0.4456 (0.4407)  loss_kl: 3.3562 (3.3660)  iou: 0.7527 (0.7497)  time: 0.8240  data: 0.0034  max mem: 9533
+[13:51:15.551265] Epoch: [38]  [ 820/1251]  eta: 0:05:42  lr: 0.000002  loss: 0.0702 (0.0720)  loss_vol: 0.0232 (0.0246)  loss_near: 0.4350 (0.4406)  loss_kl: 3.3468 (3.3656)  iou: 0.7498 (0.7497)  time: 0.7941  data: 0.0036  max mem: 9533
+[13:51:31.407132] Epoch: [38]  [ 840/1251]  eta: 0:05:26  lr: 0.000002  loss: 0.0743 (0.0721)  loss_vol: 0.0263 (0.0246)  loss_near: 0.4479 (0.4407)  loss_kl: 3.3930 (3.3661)  iou: 0.7468 (0.7496)  time: 0.7927  data: 0.0034  max mem: 9533
+[13:51:47.270562] Epoch: [38]  [ 860/1251]  eta: 0:05:10  lr: 0.000002  loss: 0.0721 (0.0720)  loss_vol: 0.0245 (0.0246)  loss_near: 0.4402 (0.4407)  loss_kl: 3.3571 (3.3660)  iou: 0.7475 (0.7496)  time: 0.7931  data: 0.0034  max mem: 9533
+[13:52:03.140210] Epoch: [38]  [ 880/1251]  eta: 0:04:54  lr: 0.000002  loss: 0.0690 (0.0720)  loss_vol: 0.0227 (0.0246)  loss_near: 0.4295 (0.4406)  loss_kl: 3.3356 (3.3655)  iou: 0.7685 (0.7498)  time: 0.7934  data: 0.0034  max mem: 9533
+[13:52:18.976667] Epoch: [38]  [ 900/1251]  eta: 0:04:38  lr: 0.000002  loss: 0.0730 (0.0720)  loss_vol: 0.0252 (0.0246)  loss_near: 0.4445 (0.4406)  loss_kl: 3.3793 (3.3657)  iou: 0.7434 (0.7498)  time: 0.7918  data: 0.0033  max mem: 9533
+[13:52:34.868430] Epoch: [38]  [ 920/1251]  eta: 0:04:22  lr: 0.000002  loss: 0.0709 (0.0720)  loss_vol: 0.0235 (0.0246)  loss_near: 0.4329 (0.4405)  loss_kl: 3.3587 (3.3656)  iou: 0.7508 (0.7498)  time: 0.7945  data: 0.0036  max mem: 9533
+[13:52:50.754970] Epoch: [38]  [ 940/1251]  eta: 0:04:06  lr: 0.000002  loss: 0.0730 (0.0720)  loss_vol: 0.0245 (0.0246)  loss_near: 0.4466 (0.4406)  loss_kl: 3.3670 (3.3656)  iou: 0.7371 (0.7496)  time: 0.7943  data: 0.0034  max mem: 9533
+[13:53:06.667486] Epoch: [38]  [ 960/1251]  eta: 0:03:51  lr: 0.000002  loss: 0.0723 (0.0720)  loss_vol: 0.0245 (0.0246)  loss_near: 0.4441 (0.4407)  loss_kl: 3.3694 (3.3659)  iou: 0.7486 (0.7496)  time: 0.7956  data: 0.0034  max mem: 9533
+[13:53:22.570890] Epoch: [38]  [ 980/1251]  eta: 0:03:35  lr: 0.000002  loss: 0.0737 (0.0720)  loss_vol: 0.0257 (0.0246)  loss_near: 0.4425 (0.4407)  loss_kl: 3.3884 (3.3661)  iou: 0.7512 (0.7496)  time: 0.7951  data: 0.0034  max mem: 9533
+[13:53:38.424590] Epoch: [38]  [1000/1251]  eta: 0:03:19  lr: 0.000001  loss: 0.0734 (0.0720)  loss_vol: 0.0257 (0.0246)  loss_near: 0.4380 (0.4407)  loss_kl: 3.3731 (3.3663)  iou: 0.7478 (0.7496)  time: 0.7926  data: 0.0034  max mem: 9533
+[13:53:54.271946] Epoch: [38]  [1020/1251]  eta: 0:03:03  lr: 0.000001  loss: 0.0721 (0.0720)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4417 (0.4407)  loss_kl: 3.3689 (3.3661)  iou: 0.7579 (0.7498)  time: 0.7923  data: 0.0034  max mem: 9533
+[13:54:10.088408] Epoch: [38]  [1040/1251]  eta: 0:02:47  lr: 0.000001  loss: 0.0715 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4379 (0.4406)  loss_kl: 3.3823 (3.3664)  iou: 0.7502 (0.7498)  time: 0.7908  data: 0.0035  max mem: 9533
+[13:54:25.957324] Epoch: [38]  [1060/1251]  eta: 0:02:31  lr: 0.000001  loss: 0.0714 (0.0720)  loss_vol: 0.0240 (0.0246)  loss_near: 0.4396 (0.4406)  loss_kl: 3.3840 (3.3665)  iou: 0.7507 (0.7498)  time: 0.7934  data: 0.0035  max mem: 9533
+[13:54:41.800656] Epoch: [38]  [1080/1251]  eta: 0:02:15  lr: 0.000001  loss: 0.0732 (0.0720)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4384 (0.4406)  loss_kl: 3.3736 (3.3665)  iou: 0.7435 (0.7496)  time: 0.7921  data: 0.0035  max mem: 9533
+[13:54:57.674053] Epoch: [38]  [1100/1251]  eta: 0:01:59  lr: 0.000001  loss: 0.0721 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4427 (0.4407)  loss_kl: 3.3814 (3.3666)  iou: 0.7467 (0.7496)  time: 0.7936  data: 0.0036  max mem: 9533
+[13:55:13.504831] Epoch: [38]  [1120/1251]  eta: 0:01:43  lr: 0.000001  loss: 0.0724 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4430 (0.4408)  loss_kl: 3.3600 (3.3667)  iou: 0.7392 (0.7495)  time: 0.7915  data: 0.0034  max mem: 9533
+[13:55:29.365082] Epoch: [38]  [1140/1251]  eta: 0:01:28  lr: 0.000001  loss: 0.0720 (0.0720)  loss_vol: 0.0240 (0.0246)  loss_near: 0.4420 (0.4408)  loss_kl: 3.3425 (3.3666)  iou: 0.7443 (0.7494)  time: 0.7929  data: 0.0034  max mem: 9533
+[13:55:45.232639] Epoch: [38]  [1160/1251]  eta: 0:01:12  lr: 0.000001  loss: 0.0718 (0.0720)  loss_vol: 0.0238 (0.0246)  loss_near: 0.4442 (0.4408)  loss_kl: 3.3611 (3.3664)  iou: 0.7434 (0.7493)  time: 0.7933  data: 0.0034  max mem: 9533
+[13:56:01.075488] Epoch: [38]  [1180/1251]  eta: 0:00:56  lr: 0.000001  loss: 0.0703 (0.0720)  loss_vol: 0.0238 (0.0246)  loss_near: 0.4364 (0.4408)  loss_kl: 3.3416 (3.3663)  iou: 0.7612 (0.7494)  time: 0.7921  data: 0.0033  max mem: 9533
+[13:56:16.911537] Epoch: [38]  [1200/1251]  eta: 0:00:40  lr: 0.000001  loss: 0.0717 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4400 (0.4408)  loss_kl: 3.3876 (3.3666)  iou: 0.7439 (0.7494)  time: 0.7917  data: 0.0033  max mem: 9533
+[13:56:32.732701] Epoch: [38]  [1220/1251]  eta: 0:00:24  lr: 0.000001  loss: 0.0709 (0.0720)  loss_vol: 0.0227 (0.0246)  loss_near: 0.4387 (0.4408)  loss_kl: 3.3460 (3.3662)  iou: 0.7466 (0.7494)  time: 0.7910  data: 0.0035  max mem: 9533
+[13:56:48.603258] Epoch: [38]  [1240/1251]  eta: 0:00:08  lr: 0.000001  loss: 0.0733 (0.0720)  loss_vol: 0.0256 (0.0246)  loss_near: 0.4457 (0.4408)  loss_kl: 3.3580 (3.3663)  iou: 0.7426 (0.7493)  time: 0.7935  data: 0.0035  max mem: 9533
+[13:56:56.535482] Epoch: [38]  [1250/1251]  eta: 0:00:00  lr: 0.000001  loss: 0.0714 (0.0720)  loss_vol: 0.0240 (0.0246)  loss_near: 0.4384 (0.4408)  loss_kl: 3.3580 (3.3663)  iou: 0.7540 (0.7493)  time: 0.7933  data: 0.0035  max mem: 9533
+[13:56:56.600727] Epoch: [38] Total time: 0:16:33 (0.7938 s / it)
+[13:56:56.604154] Averaged stats: lr: 0.000001  loss: 0.0714 (0.0721)  loss_vol: 0.0240 (0.0246)  loss_near: 0.4384 (0.4413)  loss_kl: 3.3580 (3.3669)  iou: 0.7540 (0.7484)
+[13:56:57.338492] log_dir: /kaggle/working/output/ae/kl_d512_m256_l2_d8
+[13:56:59.235471] Epoch: [39]  [   0/1251]  eta: 0:39:31  lr: 0.000001  loss: 0.0729 (0.0729)  loss_vol: 0.0255 (0.0255)  loss_near: 0.4400 (0.4400)  loss_kl: 3.3596 (3.3596)  iou: 0.7223 (0.7223)  time: 1.8954  data: 1.0933  max mem: 9533
+[13:57:15.043994] Epoch: [39]  [  20/1251]  eta: 0:17:17  lr: 0.000001  loss: 0.0696 (0.0712)  loss_vol: 0.0226 (0.0239)  loss_near: 0.4373 (0.4392)  loss_kl: 3.3687 (3.3590)  iou: 0.7518 (0.7463)  time: 0.7903  data: 0.0034  max mem: 9533
+[13:57:30.966368] Epoch: [39]  [  40/1251]  eta: 0:16:33  lr: 0.000001  loss: 0.0707 (0.0715)  loss_vol: 0.0243 (0.0241)  loss_near: 0.4352 (0.4408)  loss_kl: 3.3750 (3.3683)  iou: 0.7456 (0.7470)  time: 0.7961  data: 0.0036  max mem: 9533
+[13:57:46.853561] Epoch: [39]  [  60/1251]  eta: 0:16:06  lr: 0.000001  loss: 0.0722 (0.0719)  loss_vol: 0.0238 (0.0244)  loss_near: 0.4430 (0.4414)  loss_kl: 3.3593 (3.3718)  iou: 0.7440 (0.7478)  time: 0.7943  data: 0.0035  max mem: 9533
+[13:58:02.667179] Epoch: [39]  [  80/1251]  eta: 0:15:44  lr: 0.000001  loss: 0.0712 (0.0717)  loss_vol: 0.0241 (0.0243)  loss_near: 0.4404 (0.4403)  loss_kl: 3.3536 (3.3676)  iou: 0.7485 (0.7492)  time: 0.7906  data: 0.0037  max mem: 9533
+[13:58:18.469078] Epoch: [39]  [ 100/1251]  eta: 0:15:24  lr: 0.000001  loss: 0.0733 (0.0719)  loss_vol: 0.0261 (0.0246)  loss_near: 0.4359 (0.4399)  loss_kl: 3.3806 (3.3706)  iou: 0.7470 (0.7492)  time: 0.7900  data: 0.0035  max mem: 9533
+[13:58:34.283768] Epoch: [39]  [ 120/1251]  eta: 0:15:06  lr: 0.000001  loss: 0.0711 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4365 (0.4395)  loss_kl: 3.3635 (3.3710)  iou: 0.7613 (0.7507)  time: 0.7907  data: 0.0035  max mem: 9533
+[13:58:50.142284] Epoch: [39]  [ 140/1251]  eta: 0:14:48  lr: 0.000001  loss: 0.0701 (0.0718)  loss_vol: 0.0235 (0.0245)  loss_near: 0.4394 (0.4394)  loss_kl: 3.3940 (3.3705)  iou: 0.7551 (0.7511)  time: 0.7929  data: 0.0035  max mem: 9533
+[13:59:05.973077] Epoch: [39]  [ 160/1251]  eta: 0:14:31  lr: 0.000001  loss: 0.0712 (0.0719)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4372 (0.4396)  loss_kl: 3.3528 (3.3701)  iou: 0.7441 (0.7499)  time: 0.7915  data: 0.0035  max mem: 9533
+[13:59:21.816542] Epoch: [39]  [ 180/1251]  eta: 0:14:14  lr: 0.000001  loss: 0.0724 (0.0720)  loss_vol: 0.0246 (0.0247)  loss_near: 0.4398 (0.4398)  loss_kl: 3.3570 (3.3688)  iou: 0.7493 (0.7496)  time: 0.7921  data: 0.0035  max mem: 9533
+[13:59:37.678920] Epoch: [39]  [ 200/1251]  eta: 0:13:58  lr: 0.000001  loss: 0.0728 (0.0721)  loss_vol: 0.0254 (0.0247)  loss_near: 0.4383 (0.4399)  loss_kl: 3.3795 (3.3700)  iou: 0.7466 (0.7496)  time: 0.7931  data: 0.0034  max mem: 9533
+[13:59:53.505749] Epoch: [39]  [ 220/1251]  eta: 0:13:41  lr: 0.000001  loss: 0.0711 (0.0720)  loss_vol: 0.0241 (0.0247)  loss_near: 0.4364 (0.4398)  loss_kl: 3.3704 (3.3712)  iou: 0.7526 (0.7496)  time: 0.7913  data: 0.0036  max mem: 9533
+[14:00:09.289453] Epoch: [39]  [ 240/1251]  eta: 0:13:25  lr: 0.000001  loss: 0.0706 (0.0720)  loss_vol: 0.0242 (0.0247)  loss_near: 0.4366 (0.4397)  loss_kl: 3.3630 (3.3698)  iou: 0.7498 (0.7498)  time: 0.7891  data: 0.0034  max mem: 9533
+[14:00:25.091543] Epoch: [39]  [ 260/1251]  eta: 0:13:08  lr: 0.000001  loss: 0.0729 (0.0720)  loss_vol: 0.0247 (0.0247)  loss_near: 0.4398 (0.4398)  loss_kl: 3.3759 (3.3701)  iou: 0.7393 (0.7493)  time: 0.7900  data: 0.0034  max mem: 9533
+[14:00:40.937359] Epoch: [39]  [ 280/1251]  eta: 0:12:52  lr: 0.000001  loss: 0.0718 (0.0720)  loss_vol: 0.0247 (0.0247)  loss_near: 0.4360 (0.4397)  loss_kl: 3.3687 (3.3701)  iou: 0.7489 (0.7490)  time: 0.7922  data: 0.0034  max mem: 9533
+[14:00:56.798408] Epoch: [39]  [ 300/1251]  eta: 0:12:36  lr: 0.000001  loss: 0.0731 (0.0721)  loss_vol: 0.0252 (0.0248)  loss_near: 0.4439 (0.4399)  loss_kl: 3.3633 (3.3702)  iou: 0.7460 (0.7487)  time: 0.7930  data: 0.0036  max mem: 9533
+[14:01:12.652532] Epoch: [39]  [ 320/1251]  eta: 0:12:20  lr: 0.000001  loss: 0.0738 (0.0721)  loss_vol: 0.0252 (0.0248)  loss_near: 0.4358 (0.4399)  loss_kl: 3.3589 (3.3702)  iou: 0.7472 (0.7487)  time: 0.7926  data: 0.0035  max mem: 9533
+[14:01:28.515723] Epoch: [39]  [ 340/1251]  eta: 0:12:04  lr: 0.000001  loss: 0.0732 (0.0722)  loss_vol: 0.0248 (0.0248)  loss_near: 0.4465 (0.4401)  loss_kl: 3.3734 (3.3699)  iou: 0.7489 (0.7489)  time: 0.7931  data: 0.0034  max mem: 9533
+[14:01:44.325364] Epoch: [39]  [ 360/1251]  eta: 0:11:48  lr: 0.000001  loss: 0.0715 (0.0722)  loss_vol: 0.0246 (0.0248)  loss_near: 0.4388 (0.4401)  loss_kl: 3.3555 (3.3689)  iou: 0.7511 (0.7489)  time: 0.7904  data: 0.0035  max mem: 9533
+[14:02:00.156206] Epoch: [39]  [ 380/1251]  eta: 0:11:32  lr: 0.000001  loss: 0.0717 (0.0721)  loss_vol: 0.0238 (0.0248)  loss_near: 0.4350 (0.4401)  loss_kl: 3.3540 (3.3682)  iou: 0.7529 (0.7490)  time: 0.7915  data: 0.0035  max mem: 9533
+[14:02:16.011172] Epoch: [39]  [ 400/1251]  eta: 0:11:16  lr: 0.000001  loss: 0.0718 (0.0721)  loss_vol: 0.0245 (0.0247)  loss_near: 0.4390 (0.4400)  loss_kl: 3.3561 (3.3679)  iou: 0.7480 (0.7491)  time: 0.7927  data: 0.0034  max mem: 9533
+[14:02:31.870231] Epoch: [39]  [ 420/1251]  eta: 0:11:00  lr: 0.000001  loss: 0.0716 (0.0721)  loss_vol: 0.0245 (0.0247)  loss_near: 0.4413 (0.4402)  loss_kl: 3.3536 (3.3680)  iou: 0.7399 (0.7486)  time: 0.7929  data: 0.0035  max mem: 9533
+[14:02:47.702383] Epoch: [39]  [ 440/1251]  eta: 0:10:44  lr: 0.000001  loss: 0.0727 (0.0721)  loss_vol: 0.0244 (0.0247)  loss_near: 0.4449 (0.4402)  loss_kl: 3.3471 (3.3671)  iou: 0.7337 (0.7481)  time: 0.7915  data: 0.0035  max mem: 9533
+[14:03:03.509856] Epoch: [39]  [ 460/1251]  eta: 0:10:28  lr: 0.000001  loss: 0.0698 (0.0720)  loss_vol: 0.0231 (0.0246)  loss_near: 0.4349 (0.4399)  loss_kl: 3.3590 (3.3662)  iou: 0.7606 (0.7485)  time: 0.7903  data: 0.0034  max mem: 9533
+[14:03:19.348178] Epoch: [39]  [ 480/1251]  eta: 0:10:12  lr: 0.000001  loss: 0.0719 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4430 (0.4400)  loss_kl: 3.3569 (3.3663)  iou: 0.7542 (0.7489)  time: 0.7918  data: 0.0034  max mem: 9533
+[14:03:35.203945] Epoch: [39]  [ 500/1251]  eta: 0:09:56  lr: 0.000001  loss: 0.0713 (0.0720)  loss_vol: 0.0239 (0.0246)  loss_near: 0.4394 (0.4400)  loss_kl: 3.3565 (3.3659)  iou: 0.7444 (0.7488)  time: 0.7927  data: 0.0034  max mem: 9533
+[14:03:51.039364] Epoch: [39]  [ 520/1251]  eta: 0:09:40  lr: 0.000001  loss: 0.0717 (0.0720)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4442 (0.4401)  loss_kl: 3.3606 (3.3663)  iou: 0.7381 (0.7487)  time: 0.7917  data: 0.0034  max mem: 9533
+[14:04:06.927929] Epoch: [39]  [ 540/1251]  eta: 0:09:24  lr: 0.000001  loss: 0.0720 (0.0720)  loss_vol: 0.0241 (0.0246)  loss_near: 0.4451 (0.4402)  loss_kl: 3.3659 (3.3663)  iou: 0.7387 (0.7485)  time: 0.7944  data: 0.0034  max mem: 9533
+[14:04:22.800975] Epoch: [39]  [ 560/1251]  eta: 0:09:08  lr: 0.000001  loss: 0.0724 (0.0720)  loss_vol: 0.0254 (0.0247)  loss_near: 0.4410 (0.4403)  loss_kl: 3.3775 (3.3665)  iou: 0.7475 (0.7486)  time: 0.7936  data: 0.0034  max mem: 9533
+[14:04:38.689002] Epoch: [39]  [ 580/1251]  eta: 0:08:52  lr: 0.000001  loss: 0.0723 (0.0721)  loss_vol: 0.0240 (0.0247)  loss_near: 0.4446 (0.4405)  loss_kl: 3.3717 (3.3663)  iou: 0.7442 (0.7484)  time: 0.7943  data: 0.0034  max mem: 9533
+[14:04:54.581937] Epoch: [39]  [ 600/1251]  eta: 0:08:36  lr: 0.000001  loss: 0.0719 (0.0721)  loss_vol: 0.0238 (0.0247)  loss_near: 0.4427 (0.4406)  loss_kl: 3.3876 (3.3669)  iou: 0.7473 (0.7483)  time: 0.7946  data: 0.0035  max mem: 9533
+[14:05:10.446487] Epoch: [39]  [ 620/1251]  eta: 0:08:21  lr: 0.000001  loss: 0.0706 (0.0721)  loss_vol: 0.0235 (0.0246)  loss_near: 0.4376 (0.4406)  loss_kl: 3.3507 (3.3665)  iou: 0.7502 (0.7484)  time: 0.7932  data: 0.0036  max mem: 9533
+[14:05:26.278323] Epoch: [39]  [ 640/1251]  eta: 0:08:05  lr: 0.000001  loss: 0.0745 (0.0721)  loss_vol: 0.0257 (0.0247)  loss_near: 0.4470 (0.4407)  loss_kl: 3.3688 (3.3668)  iou: 0.7546 (0.7483)  time: 0.7915  data: 0.0034  max mem: 9533
+[14:05:42.128638] Epoch: [39]  [ 660/1251]  eta: 0:07:49  lr: 0.000001  loss: 0.0710 (0.0721)  loss_vol: 0.0233 (0.0246)  loss_near: 0.4443 (0.4408)  loss_kl: 3.3541 (3.3667)  iou: 0.7388 (0.7482)  time: 0.7925  data: 0.0035  max mem: 9533
+[14:05:58.017810] Epoch: [39]  [ 680/1251]  eta: 0:07:33  lr: 0.000001  loss: 0.0704 (0.0721)  loss_vol: 0.0238 (0.0246)  loss_near: 0.4419 (0.4407)  loss_kl: 3.3559 (3.3664)  iou: 0.7439 (0.7482)  time: 0.7944  data: 0.0035  max mem: 9533
+[14:06:13.912531] Epoch: [39]  [ 700/1251]  eta: 0:07:17  lr: 0.000001  loss: 0.0723 (0.0721)  loss_vol: 0.0247 (0.0246)  loss_near: 0.4431 (0.4408)  loss_kl: 3.3606 (3.3664)  iou: 0.7583 (0.7482)  time: 0.7947  data: 0.0035  max mem: 9533
+[14:06:29.818079] Epoch: [39]  [ 720/1251]  eta: 0:07:01  lr: 0.000001  loss: 0.0726 (0.0721)  loss_vol: 0.0250 (0.0247)  loss_near: 0.4410 (0.4409)  loss_kl: 3.3826 (3.3668)  iou: 0.7405 (0.7480)  time: 0.7952  data: 0.0036  max mem: 9533
+[14:06:45.697567] Epoch: [39]  [ 740/1251]  eta: 0:06:45  lr: 0.000001  loss: 0.0696 (0.0721)  loss_vol: 0.0232 (0.0247)  loss_near: 0.4381 (0.4408)  loss_kl: 3.3391 (3.3662)  iou: 0.7483 (0.7480)  time: 0.7939  data: 0.0034  max mem: 9533
+[14:07:01.540976] Epoch: [39]  [ 760/1251]  eta: 0:06:29  lr: 0.000001  loss: 0.0695 (0.0721)  loss_vol: 0.0229 (0.0246)  loss_near: 0.4372 (0.4407)  loss_kl: 3.3466 (3.3659)  iou: 0.7471 (0.7480)  time: 0.7921  data: 0.0034  max mem: 9533
+[14:07:17.369276] Epoch: [39]  [ 780/1251]  eta: 0:06:13  lr: 0.000001  loss: 0.0724 (0.0721)  loss_vol: 0.0247 (0.0247)  loss_near: 0.4404 (0.4408)  loss_kl: 3.3806 (3.3659)  iou: 0.7465 (0.7482)  time: 0.7913  data: 0.0035  max mem: 9533
+[14:07:33.762537] Epoch: [39]  [ 800/1251]  eta: 0:05:58  lr: 0.000001  loss: 0.0717 (0.0721)  loss_vol: 0.0240 (0.0247)  loss_near: 0.4408 (0.4408)  loss_kl: 3.3623 (3.3660)  iou: 0.7535 (0.7482)  time: 0.8196  data: 0.0035  max mem: 9533
+[14:07:49.561277] Epoch: [39]  [ 820/1251]  eta: 0:05:42  lr: 0.000001  loss: 0.0723 (0.0721)  loss_vol: 0.0244 (0.0247)  loss_near: 0.4380 (0.4408)  loss_kl: 3.3700 (3.3662)  iou: 0.7517 (0.7482)  time: 0.7899  data: 0.0034  max mem: 9533
+[14:08:05.400199] Epoch: [39]  [ 840/1251]  eta: 0:05:26  lr: 0.000001  loss: 0.0691 (0.0721)  loss_vol: 0.0222 (0.0246)  loss_near: 0.4340 (0.4407)  loss_kl: 3.3172 (3.3657)  iou: 0.7390 (0.7482)  time: 0.7919  data: 0.0034  max mem: 9533
+[14:08:21.272112] Epoch: [39]  [ 860/1251]  eta: 0:05:10  lr: 0.000001  loss: 0.0713 (0.0720)  loss_vol: 0.0241 (0.0246)  loss_near: 0.4349 (0.4406)  loss_kl: 3.3818 (3.3661)  iou: 0.7486 (0.7482)  time: 0.7935  data: 0.0035  max mem: 9533
+[14:08:37.138589] Epoch: [39]  [ 880/1251]  eta: 0:04:54  lr: 0.000001  loss: 0.0713 (0.0720)  loss_vol: 0.0237 (0.0246)  loss_near: 0.4391 (0.4406)  loss_kl: 3.3494 (3.3660)  iou: 0.7403 (0.7482)  time: 0.7933  data: 0.0034  max mem: 9533
+[14:08:53.023128] Epoch: [39]  [ 900/1251]  eta: 0:04:38  lr: 0.000001  loss: 0.0726 (0.0721)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4417 (0.4407)  loss_kl: 3.3658 (3.3660)  iou: 0.7468 (0.7481)  time: 0.7942  data: 0.0035  max mem: 9533
+[14:09:08.888462] Epoch: [39]  [ 920/1251]  eta: 0:04:22  lr: 0.000001  loss: 0.0701 (0.0720)  loss_vol: 0.0238 (0.0246)  loss_near: 0.4347 (0.4406)  loss_kl: 3.3264 (3.3656)  iou: 0.7414 (0.7481)  time: 0.7932  data: 0.0035  max mem: 9533
+[14:09:24.780554] Epoch: [39]  [ 940/1251]  eta: 0:04:07  lr: 0.000001  loss: 0.0715 (0.0720)  loss_vol: 0.0241 (0.0246)  loss_near: 0.4445 (0.4406)  loss_kl: 3.3642 (3.3656)  iou: 0.7472 (0.7481)  time: 0.7945  data: 0.0033  max mem: 9533
+[14:09:40.674050] Epoch: [39]  [ 960/1251]  eta: 0:03:51  lr: 0.000001  loss: 0.0712 (0.0720)  loss_vol: 0.0247 (0.0246)  loss_near: 0.4354 (0.4405)  loss_kl: 3.3578 (3.3655)  iou: 0.7540 (0.7482)  time: 0.7946  data: 0.0034  max mem: 9533
+[14:09:56.551691] Epoch: [39]  [ 980/1251]  eta: 0:03:35  lr: 0.000001  loss: 0.0704 (0.0720)  loss_vol: 0.0243 (0.0246)  loss_near: 0.4405 (0.4405)  loss_kl: 3.3628 (3.3658)  iou: 0.7405 (0.7481)  time: 0.7938  data: 0.0034  max mem: 9533
+[14:10:12.411114] Epoch: [39]  [1000/1251]  eta: 0:03:19  lr: 0.000001  loss: 0.0714 (0.0720)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4401 (0.4405)  loss_kl: 3.3735 (3.3659)  iou: 0.7471 (0.7482)  time: 0.7929  data: 0.0036  max mem: 9533
+[14:10:28.254384] Epoch: [39]  [1020/1251]  eta: 0:03:03  lr: 0.000001  loss: 0.0722 (0.0720)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4437 (0.4406)  loss_kl: 3.3608 (3.3659)  iou: 0.7352 (0.7482)  time: 0.7921  data: 0.0035  max mem: 9533
+[14:10:44.107197] Epoch: [39]  [1040/1251]  eta: 0:02:47  lr: 0.000001  loss: 0.0730 (0.0720)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4431 (0.4406)  loss_kl: 3.3849 (3.3662)  iou: 0.7435 (0.7482)  time: 0.7926  data: 0.0034  max mem: 9533
+[14:10:59.912665] Epoch: [39]  [1060/1251]  eta: 0:02:31  lr: 0.000001  loss: 0.0728 (0.0721)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4451 (0.4407)  loss_kl: 3.3669 (3.3663)  iou: 0.7478 (0.7482)  time: 0.7902  data: 0.0035  max mem: 9533
+[14:11:15.741777] Epoch: [39]  [1080/1251]  eta: 0:02:15  lr: 0.000001  loss: 0.0725 (0.0721)  loss_vol: 0.0248 (0.0246)  loss_near: 0.4377 (0.4407)  loss_kl: 3.3530 (3.3664)  iou: 0.7585 (0.7483)  time: 0.7914  data: 0.0034  max mem: 9533
+[14:11:31.571032] Epoch: [39]  [1100/1251]  eta: 0:01:59  lr: 0.000001  loss: 0.0715 (0.0720)  loss_vol: 0.0246 (0.0246)  loss_near: 0.4402 (0.4406)  loss_kl: 3.3769 (3.3665)  iou: 0.7482 (0.7483)  time: 0.7914  data: 0.0034  max mem: 9533
+[14:11:47.452167] Epoch: [39]  [1120/1251]  eta: 0:01:44  lr: 0.000001  loss: 0.0716 (0.0720)  loss_vol: 0.0237 (0.0246)  loss_near: 0.4431 (0.4406)  loss_kl: 3.3444 (3.3664)  iou: 0.7416 (0.7483)  time: 0.7940  data: 0.0035  max mem: 9533
+[14:12:03.314053] Epoch: [39]  [1140/1251]  eta: 0:01:28  lr: 0.000001  loss: 0.0727 (0.0720)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4436 (0.4407)  loss_kl: 3.3741 (3.3667)  iou: 0.7509 (0.7483)  time: 0.7930  data: 0.0034  max mem: 9533
+[14:12:19.170096] Epoch: [39]  [1160/1251]  eta: 0:01:12  lr: 0.000001  loss: 0.0719 (0.0720)  loss_vol: 0.0242 (0.0246)  loss_near: 0.4388 (0.4406)  loss_kl: 3.3759 (3.3667)  iou: 0.7532 (0.7484)  time: 0.7927  data: 0.0034  max mem: 9533
+[14:12:35.014574] Epoch: [39]  [1180/1251]  eta: 0:00:56  lr: 0.000001  loss: 0.0730 (0.0721)  loss_vol: 0.0257 (0.0246)  loss_near: 0.4406 (0.4406)  loss_kl: 3.3652 (3.3670)  iou: 0.7438 (0.7484)  time: 0.7922  data: 0.0034  max mem: 9533
+[14:12:50.893352] Epoch: [39]  [1200/1251]  eta: 0:00:40  lr: 0.000001  loss: 0.0732 (0.0721)  loss_vol: 0.0258 (0.0247)  loss_near: 0.4423 (0.4407)  loss_kl: 3.4060 (3.3675)  iou: 0.7353 (0.7483)  time: 0.7939  data: 0.0034  max mem: 9533
+[14:13:06.796938] Epoch: [39]  [1220/1251]  eta: 0:00:24  lr: 0.000001  loss: 0.0713 (0.0721)  loss_vol: 0.0239 (0.0246)  loss_near: 0.4362 (0.4407)  loss_kl: 3.3597 (3.3674)  iou: 0.7525 (0.7483)  time: 0.7951  data: 0.0034  max mem: 9533
+[14:13:22.713923] Epoch: [39]  [1240/1251]  eta: 0:00:08  lr: 0.000001  loss: 0.0696 (0.0721)  loss_vol: 0.0220 (0.0246)  loss_near: 0.4353 (0.4406)  loss_kl: 3.3588 (3.3673)  iou: 0.7519 (0.7483)  time: 0.7958  data: 0.0034  max mem: 9533
+[14:13:30.645263] Epoch: [39]  [1250/1251]  eta: 0:00:00  lr: 0.000001  loss: 0.0704 (0.0721)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4376 (0.4407)  loss_kl: 3.3608 (3.3673)  iou: 0.7395 (0.7483)  time: 0.7942  data: 0.0035  max mem: 9533
+[14:13:30.700451] Epoch: [39] Total time: 0:16:33 (0.7941 s / it)
+[14:13:30.705526] Averaged stats: lr: 0.000001  loss: 0.0704 (0.0720)  loss_vol: 0.0244 (0.0246)  loss_near: 0.4376 (0.4408)  loss_kl: 3.3608 (3.3673)  iou: 0.7395 (0.7484)
+[14:13:31.350584] Test:  [  0/270]  eta: 0:00:49  loss: 0.0094 (0.0094)  iou: 0.6935 (0.6935)  loss_kl: 2.7678 (2.7678)  time: 0.1827  data: 0.1360  max mem: 9533
+[14:13:48.089322] Test:  [ 50/270]  eta: 0:01:12  loss: 0.0083 (0.0086)  iou: 0.7746 (0.7630)  loss_kl: 2.9425 (2.9028)  time: 0.3447  data: 0.3071  max mem: 9533
+[14:14:06.400227] Test:  [100/270]  eta: 0:00:59  loss: 0.0079 (0.0089)  iou: 0.7446 (0.7706)  loss_kl: 2.8534 (2.9038)  time: 0.4140  data: 0.3765  max mem: 9533
+[14:14:22.410374] Test:  [150/270]  eta: 0:00:40  loss: 0.0364 (0.0337)  iou: 0.7258 (0.7455)  loss_kl: 3.7428 (3.1600)  time: 0.3205  data: 0.2828  max mem: 9533
+[14:14:39.125043] Test:  [200/270]  eta: 0:00:23  loss: 0.0298 (0.0385)  iou: 0.7184 (0.7345)  loss_kl: 3.5737 (3.2923)  time: 0.3143  data: 0.2775  max mem: 9533
+[14:14:55.082957] Test:  [250/270]  eta: 0:00:06  loss: 0.0357 (0.0381)  iou: 0.6919 (0.7243)  loss_kl: 3.5876 (3.3629)  time: 0.3191  data: 0.2818  max mem: 9533
+[14:15:01.464923] Test:  [269/270]  eta: 0:00:00  loss: 0.0341 (0.0385)  iou: 0.7034 (0.7213)  loss_kl: 3.3983 (3.3802)  time: 0.3338  data: 0.2962  max mem: 9533
+[14:15:01.505890] Test: Total time: 0:01:30 (0.3346 s / it)
+[14:15:01.507918] * iou 0.720 loss 0.038
+[14:15:01.508248] iou of the network on the 270 test images: 0.720
+[14:15:01.508388] Max iou: 0.72%
+[14:15:01.509406] Training time 1:05:42
+[rank0]:[W1125 14:15:02.734486761 ProcessGroupNCCL.cpp:1575] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

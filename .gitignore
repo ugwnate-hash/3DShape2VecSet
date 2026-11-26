@@ -1,0 +1,5 @@
+# Checkpoints are too large for GitHub (over 100 MB); keep them out of commits.
+*.pth
+__pycache__/
+# Generated figures and tables (e.g. output/review)
+output/

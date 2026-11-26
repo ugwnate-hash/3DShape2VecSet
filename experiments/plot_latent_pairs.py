@@ -258,10 +258,20 @@ def make_figure(shapes, D, labels, stats, args, model_name, trained):
     xy = np.concatenate([s['mean'] for s in shapes])
     col = np.concatenate([[s['color']] * len(s['mean']) for s in shapes])
     order = np.random.default_rng(0).permutation(len(xy))
-    ax.scatter(xy[order, 0], xy[order, 1], s=16, c=col[order], edgecolors=SURFACE, linewidths=0.5, zorder=2)
-    for s in shapes:   # centroid of each latent set
+    # The latents faint, so that each shape's mean (its centroid) stands out on top of them.
+    ax.scatter(xy[order, 0], xy[order, 1], s=10, c=col[order], alpha=0.28, linewidths=0, zorder=2)
+    # The centroids of different shapes are often close together (near the origin), so each label
+    # goes out in its own direction, with a leader line to its marker.
+    directions = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
+    for k, s in enumerate(shapes):   # centroid of each latent set, labelled with the shape's name
         c = s['mean'].mean(0)
-        ax.scatter([c[0]], [c[1]], s=110, c=s['color'], edgecolors=INK, linewidths=1.2, zorder=3)
+        ax.scatter([c[0]], [c[1]], s=230, c=s['color'], edgecolors=INK, linewidths=1.6, zorder=4)
+        dx, dy = directions[k % len(directions)]
+        ax.annotate('%s mean' % s['label'], (c[0], c[1]), xytext=(46 * dx, 40 * dy), textcoords='offset points',
+                    ha='left' if dx > 0 else 'right', va='bottom' if dy > 0 else 'top', fontsize=9,
+                    color=INK, weight='bold', zorder=5,
+                    bbox=dict(boxstyle='round,pad=0.2', fc=SURFACE, ec=s['color'], lw=1.2, alpha=0.9),
+                    arrowprops=dict(arrowstyle='-', color=INK, lw=0.9, shrinkA=0, shrinkB=7))
     ax.set_aspect('equal', adjustable='datalim')
     ax.grid(True, color=GRID, linewidth=0.6, linestyle='-')
     ax.set_axisbelow(True)
@@ -269,11 +279,11 @@ def make_figure(shapes, D, labels, stats, args, model_name, trained):
         ax.spines[sp].set_visible(False)
     ax.set_xlabel('latent channel 1 (posterior mean)')
     ax.set_ylabel('latent channel 2 (posterior mean)')
-    handles = [Line2D([], [], marker='o', linestyle='', markersize=7, markerfacecolor=s['color'],
-                      markeredgecolor=SURFACE, label='%s  (%s)' % (s['label'], s['id'][:10]))
+    handles = [Line2D([], [], marker='o', linestyle='', markersize=6, markerfacecolor=s['color'],
+                      markeredgecolor='none', alpha=0.5, label='%s  (%s): its latents' % (s['label'], s['id'][:10]))
                for s in shapes]
-    handles.append(Line2D([], [], marker='o', linestyle='', markersize=9, markerfacecolor='none',
-                          markeredgecolor=INK, markeredgewidth=1.2, label='centroid of a shape\'s latents'))
+    handles.append(Line2D([], [], marker='o', linestyle='', markersize=11, markerfacecolor='none',
+                          markeredgecolor=INK, markeredgewidth=1.6, label='mean of a shape\'s latents'))
     ax.legend(handles=handles, loc='best', frameon=True, facecolor=SURFACE, edgecolor=GRID,
               fontsize=8.5, labelcolor=INK)
     M = len(shapes[0]['mean'])
@@ -308,7 +318,8 @@ def make_figure(shapes, D, labels, stats, args, model_name, trained):
                % (stats['n_per_class'], stats['split'], w, stats['between']['mean'],
                   100 * stats['nearest_neighbour_same_class']))
     else:
-        sub = 'Two shapes per class only; run with --n_stats > 0 for within/between-class statistics.'
+        sub = ('Two shapes per class: an illustration, not a measurement (--n_stats > 0 adds within/between-class\n'
+               'statistics; experiments/review_c0_2.ipynb measures them over every shape of the split).')
     fig.text(0.06, 0.955, sub, fontsize=9, color=INK2, va='top', linespacing=1.5)
 
     for ext in ('png', 'pdf'):
