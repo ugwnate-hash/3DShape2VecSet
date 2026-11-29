@@ -261,30 +261,47 @@ def geometry_correlation(enc):
     return {'pearson': float(pearsonr(dl, dg)[0]), 'spearman': float(spearmanr(dl, dg)[0])}
 
 
-def plot_one_shape(encs, title, path=None):
-    """One row per shape: its fps points in 3D, then its latents coloured by x, y and z of those points."""
+# The three ways of colouring a shape: (coordinate index, name, low end, high end). ShapeNet is y-up,
+# and the objects face -z (chair backs and airplane tails are at +z).
+AXES = [(0, 'x', 'one side', 'other side'), (1, 'y', 'bottom', 'top'), (2, 'z', 'front', 'back')]
+
+
+def plot_one_shape(encs, title, path=None, data=None, n_surface=8192, seed=0):
+    """One block per shape, one column per coordinate (x, y, z): on top the shape's surface in 3D
+    coloured by that coordinate, below its latents coloured by the same coordinate of their fps point,
+    with one colour scale per column, so each latent panel reads against the surface above it.
+    With data, the surface is drawn from n_surface points (the 2048 encoder inputs are too sparse to
+    show a chair's shape); without it, from the encoder inputs."""
     import matplotlib.pyplot as plt
+    from matplotlib.colors import Normalize
     style()
-    fig = plt.figure(figsize=(14, 3.3 * len(encs)))
-    for r, e in enumerate(encs):
-        ax = fig.add_subplot(len(encs), 4, 4 * r + 1, projection='3d')
+    fig = plt.figure(figsize=(13, 6.6 * len(encs)), layout='constrained')
+    blocks = np.atleast_1d(fig.subfigures(len(encs), 1, hspace=0.04))
+    for sf, e in zip(blocks, encs):
         p = e['fps']
-        ax.scatter(p[:, 0], p[:, 2], p[:, 1], s=6, c=p[:, 1], cmap='viridis', linewidths=0, depthshade=False)
-        c, lim = (p.max(0) + p.min(0)) / 2, (p.max(0) - p.min(0)).max() / 2
-        ax.set_xlim(c[0] - lim, c[0] + lim); ax.set_ylim(c[2] - lim, c[2] + lim); ax.set_zlim(c[1] - lim, c[1] + lim)
-        ax.set_box_aspect((1, 1, 1)); ax.view_init(20, -60); ax.set_axis_off()
-        cor = geometry_correlation(e)
-        ax.set_title('%s %s\n%d fps points (colour: height y)\ndistance correlation r = %.2f'
-                     % (e['class'], e['id'][:10], len(p), cor['pearson']), fontsize=8.5, color=INK2)
-        for k, axis in enumerate('xyz'):
-            ax = fig.add_subplot(len(encs), 4, 4 * r + 2 + k)
-            sc = ax.scatter(e['mean'][:, 0], e['mean'][:, 1], s=12, c=p[:, k], cmap='viridis', linewidths=0)
+        surf = load_surface(data, SYNSET[e['class']], e['id'], n_surface, seed) if data else e['pc']
+        c, lim = (surf.max(0) + surf.min(0)) / 2, (surf.max(0) - surf.min(0)).max() / 2
+        gs = sf.add_gridspec(2, 3, height_ratios=(1.1, 1))
+        for k, axis, lo, hi in AXES:
+            norm = Normalize(surf[:, k].min(), surf[:, k].max())
+            ax3 = sf.add_subplot(gs[0, k], projection='3d')
+            ax3.scatter(surf[:, 0], surf[:, 2], surf[:, 1], s=1.5, c=surf[:, k], cmap='viridis', norm=norm,
+                        linewidths=0, depthshade=True)   # plotted as (x, z, y) so that y is up
+            ax3.set_xlim(c[0] - lim, c[0] + lim); ax3.set_ylim(c[2] - lim, c[2] + lim)
+            ax3.set_zlim(c[1] - lim, c[1] + lim)
+            ax3.set_box_aspect((1, 1, 1)); ax3.view_init(20, -110); ax3.set_axis_off()
+            ax3.set_title('%s: %s (dark) to %s (yellow)' % (axis, lo, hi), fontsize=9.5, color=INK)
+            ax = sf.add_subplot(gs[1, k])
+            sc = ax.scatter(e['mean'][:, 0], e['mean'][:, 1], s=12, c=p[:, k], cmap='viridis', norm=norm,
+                            linewidths=0)
             ax.set_aspect('equal', adjustable='datalim')
             ax.set_xlabel('channel 1'); ax.set_ylabel('channel 2')
-            ax.set_title('colour: %s of the surface point' % axis, fontsize=8.5, color=INK2)
-            fig.colorbar(sc, ax=ax, shrink=0.8)
+            ax.set_title('its %d latents, by %s of their fps point' % (len(p), axis), fontsize=8.5, color=INK2)
+            sf.colorbar(sc, ax=[ax3, ax], shrink=0.6, label=axis)
+        cor = geometry_correlation(e)
+        sf.suptitle('%s %s: distance correlation r = %.2f' % (e['class'], e['id'][:10], cor['pearson']),
+                    x=0.01, ha='left', fontsize=10, color=INK2)
     fig.suptitle(title, x=0.01, ha='left', fontsize=11, weight='bold')
-    fig.tight_layout(rect=(0, 0, 1, 1 - 0.45 / fig.get_figheight()))   # room for the suptitle
     if path:
         fig.savefig(path, dpi=150)
     return fig
