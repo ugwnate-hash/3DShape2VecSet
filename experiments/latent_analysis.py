@@ -285,11 +285,13 @@ def plot_one_shape(encs, title, path=None, data=None, n_surface=8192, seed=0):
         for k, axis, lo, hi in AXES:
             norm = Normalize(surf[:, k].min(), surf[:, k].max())
             ax3 = sf.add_subplot(gs[0, k], projection='3d')
-            ax3.scatter(surf[:, 0], surf[:, 2], surf[:, 1], s=1.5, c=surf[:, k], cmap='viridis', norm=norm,
-                        linewidths=0, depthshade=True)   # plotted as (x, z, y) so that y is up
-            ax3.set_xlim(c[0] - lim, c[0] + lim); ax3.set_ylim(c[2] - lim, c[2] + lim)
+            # plotted as (x, -z, y): a rotation that puts y up. (x, z, y) would swap two axes and
+            # draw the mirror image of the shape.
+            ax3.scatter(surf[:, 0], -surf[:, 2], surf[:, 1], s=1.5, c=surf[:, k], cmap='viridis', norm=norm,
+                        linewidths=0, depthshade=True)
+            ax3.set_xlim(c[0] - lim, c[0] + lim); ax3.set_ylim(-c[2] - lim, -c[2] + lim)
             ax3.set_zlim(c[1] - lim, c[1] + lim)
-            ax3.set_box_aspect((1, 1, 1)); ax3.view_init(20, -110); ax3.set_axis_off()
+            ax3.set_box_aspect((1, 1, 1)); ax3.view_init(20, 110); ax3.set_axis_off()   # seen from the front left
             ax3.set_title('%s: %s (dark) to %s (yellow)' % (axis, lo, hi), fontsize=9.5, color=INK)
             ax = sf.add_subplot(gs[1, k])
             sc = ax.scatter(e['mean'][:, 0], e['mean'][:, 1], s=12, c=p[:, k], cmap='viridis', norm=norm,
