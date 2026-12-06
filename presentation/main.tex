@@ -44,10 +44,10 @@
 \newcommand{\vecrow}[3][latent]{% [colour]{x}{y}
   \foreach \k in {0,...,3}{\draw[black!60, fill=#1!35] (#2+\k*0.13,#3) rectangle ++(0.13,0.13);}}
 
-\title{3DShape2VecSet}
+\title{3DShape2VecSet presentation}
 \subtitle{A 3D shape representation for neural fields and generative diffusion models\\
   {\footnotesize Zhang, Tang, Nie\ss{}ner, Wonka --- ACM TOG 42(4), SIGGRAPH 2023}}
-\author{Nathan Ugwonali} % TODO: add teammates
+\author{Nathan Ugwonali, Olesia Zaichenko} % TODO: add teammates
 \institute{MVA --- Geometry Processing and Geometric Deep Learning}
 \date{December 2026}
 
@@ -83,18 +83,6 @@
         \item \textbf{Generation:} latent diffusion (EDM) directly on the $M\times\Co$ set; one model for
               unconditional, class, text, image and partial-scan conditioning.
       \end{enumerate}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \small
-      \begin{block}{Headline numbers (ShapeNet-55)}
-        \begin{tabular}{@{}lcc@{}}
-          & IoU $\uparrow$ & surface-FPD $\downarrow$\\\midrule
-          3DILG (prev.\ SOTA) & 0.953 & 1.89\\
-          \textbf{3DShape2VecSet} & \textbf{0.965} & \textbf{0.76}
-        \end{tabular}
-      \end{block}
-      \footnotesize Since then the VecSet autoencoder has become the standard \emph{shape tokenizer} of large 3D generators:
-      Michelangelo, CLAY, Dora, Hunyuan3D~2.0, TripoSG.
     \end{column}
   \end{columns}
   \src{Tables 3 and 6 of the paper.}
@@ -170,10 +158,7 @@
       \textbf{Ingredients the paper combines}
       \begin{itemize}
         \item Fourier positional encoding (NeRF);
-        \item cross-attention from a few queries to many inputs (Perceiver, DETR);
         \item farthest point sampling (PointNet++);
-        \item set latents for scenes (Scene Representation Transformer);
-        \item RBF interpolation, as the starting intuition;
         \item EDM diffusion (Karras et al., 2022).
       \end{itemize}
       \medskip
@@ -221,8 +206,6 @@
   \small
   $\displaystyle \mathcal L = \mathrm{BCE}_{\text{volume}} + 0.1\,\mathrm{BCE}_{\text{near-surface}}
      + 10^{-3}\,\mathrm{KL}\big(q(\mathbf z\mid P)\,\|\,\mathcal N(0,I)\big)$\\
-  {\footnotesize occupancy BCE on 1024 uniform + 1024 near-surface query points per shape.}
-  \src{Released model kl\_d512\_m512\_l8: $M=512$, $\Co=8$, width 512, $L=24$, 106M parameters. Diagram follows models\_ae.py.}
 \end{frame}
 
 \begin{frame}{Encoder: point queries summarise the whole shape}
@@ -242,12 +225,6 @@
         \qquad \mathbf q_i=W_q\gamma(\mathbf p^{0}_i)
       \]
 
-      \textbf{Which queries?}
-      \begin{tabular}{@{}lc@{}}\toprule
-        query type & IoU (55 cat.)\\\midrule
-        $M$ learnable vectors (DETR, Perceiver) & 0.955\\
-        $M$ FPS points of the input & \textbf{0.965}\\\bottomrule
-      \end{tabular}
     \end{column}
     \begin{column}{0.45\textwidth}
       \centering
@@ -261,24 +238,15 @@
         \node[font=\tiny, text=latent, align=center] at (0.9,-0.4) {an FPS query attends to\\all input points (soft, global)};
         \node[font=\tiny, text=black!60] at (0.9,1.7) {grey: 2048 inputs \quad teal: $M$ FPS seeds};
       \end{tikzpicture}
-
       \medskip
-      \footnotesize Each latent starts ``about'' one surface point but can collect information from anywhere.
-      The output is a set: permuting the queries permutes the latents.
     \end{column}
   \end{columns}
-  \src{Query comparison: Table 3 of the paper. Embedding: PointEmbed in models\_ae.py.}
 \end{frame}
 
 \begin{frame}{Decoder: interpolation is learned, not designed}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \small
-      \textbf{RBF interpolation} (the paper's starting point): positions are explicit
-      \[
-        \hat o(\mathbf x)=\sum_{i=1}^M \lambda_i\,
-          \frac{\exp(-\beta\|\mathbf x-\mathbf x_i\|^2)}{\sum_j \exp(-\beta\|\mathbf x-\mathbf x_j\|^2)}
-      \]
       \textbf{3DShape2VecSet}: the kernel is replaced by attention on features only
       \[
         \hat o(\mathbf x)=\mathrm{FC}\Big(\sum_{i=1}^M
@@ -338,10 +306,6 @@
         \item \alert{$\Co=2$ is the knee}: the last value before collapse.
       \end{itemize}
       \medskip
-      \begin{exampleblock}{Our ablation}
-        \small With $\Co=2$, every latent \emph{is a point in the plane}: the latent space can be
-        looked at directly, without PCA or t-SNE.
-      \end{exampleblock}
     \end{column}
   \end{columns}
 \end{frame}
@@ -425,52 +389,14 @@
 \end{frame}
 
 \begin{frame}{A2. A set, not a sequence; and not tied to one orientation}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \small
-      \textbf{Permutation test} (10 shapes, logits on the full grid)
-      \begin{tabular}{@{}lc@{}}\toprule
-        perturbation & max $|\Delta\text{logit}|$\\\midrule
-        shuffle the 512 latents & $9.7\times10^{-4}$\\
-        shuffle channels inside each latent & $43.5$\\\bottomrule
-      \end{tabular}
-
-      \medskip
-      Shuffling latents changes nothing beyond float precision: the decoder is a \good{set function},
-      as the architecture predicts. Channels are \emph{not} interchangeable.
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \small
-      \textbf{Rotating the input} (50 shapes per class): change in Chamfer distance
-      \begin{tabular}{@{}lcc@{}}\toprule
-        rotation & airplanes & chairs\\\midrule
-        $y$ 15$^\circ$ & $+0.0002$ & $+0.0004$\\
-        $y$ 45$^\circ$ & $+0.0006$ & $+0.0016$ \;(13/50 $>$10\%)\\
-        $y$ 90$^\circ$ & $+0.0001$ & $+0.0005$\\
-        $y$ 180$^\circ$ & $+0.0000$ & $+0.0003$\\
-        $x$ 90$^\circ$ & $-0.0001$ & $+0.0005$\\
-        $z$ 90$^\circ$ & $+0.0002$ & $+0.0012$\\\bottomrule
-      \end{tabular}
-
-      \medskip
-      Nothing in the model is rotation-equivariant, and ShapeNet is aligned; still, reconstruction
-      barely degrades. Chairs at 45$^\circ$ are the hardest case.
-    \end{column}
-  \end{columns}
+  
 \end{frame}
 
 \begin{frame}{A3. Is the decoder's attention local?}
   \centering
-  \includegraphics[height=0.33\textheight]{figures/authors/cell12_0.png}
+  \includegraphics[height=0.5\textheight]{figures/authors/cell12_0.png}
 
   \small
-  \begin{tabular}{@{}lccccc@{}}\toprule
-    & \multicolumn{2}{c}{latents for $x\%$ of the weight} & \multicolumn{3}{c}{distance from $\mathbf x$ to the FPS seed of \dots}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-6}
-    & 50\% & 90\% & top latent & random latent & nearest seed\\\midrule
-    airplanes & $6.8\pm1.4$ & $24.4\pm5.1$ & 0.240 & 0.685 & 0.020\\
-    chairs    & $6.1\pm1.9$ & $20.6\pm5.9$ & 0.365 & 0.981 & 0.037\\\bottomrule
-  \end{tabular}
 
   \smallskip
   Attention is \good{sparse} ($\sim$7 of 512 latents hold half the weight) and \good{roughly local}
@@ -478,43 +404,7 @@
 \end{frame}
 
 \begin{frame}{A4. Swapping latents between shapes}
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/authors/cell15_1.png}
-
-  \small
-  Split each shape's latents by the height of their FPS seed; combine the low half of $A$ with the high half of $B$.
-  Control: a random half of each. Target: real points of low-$A$ $\cup$ high-$B$.
-
-  \begin{tabular}{@{}lcccc@{}}\toprule
-    Chamfer to target & spatial mix & random mix & spatial better & Wilcoxon $p$\\\midrule
-    airplanes (100 pairs) & $0.019\pm0.004$ & $0.057\pm0.021$ & 200/200 & $7\times10^{-35}$\\
-    chairs (100 pairs)    & $0.033\pm0.009$ & $0.122\pm0.038$ & 200/200 & $7\times10^{-35}$\\\bottomrule
-  \end{tabular}
-
-  \smallskip
-  Plain reconstruction: 0.016 / 0.025. Latents are \good{spatially local enough to be recombined}
-  like parts, although no position is attached to them.
-\end{frame}
-
-\begin{frame}{A5. Where is the position stored?}
-  \begin{columns}[T]
-    \begin{column}{0.6\textwidth}
-      \includegraphics[width=\textwidth]{figures/authors/cell25_0.png}
-    \end{column}
-    \begin{column}{0.38\textwidth}
-      \footnotesize
-      Plane of the two most important channels (1, 7). Each cell: mean $x$, $y$, $z$ of the
-      FPS seeds of the latents that fall there.
-      \begin{itemize}
-        \item Front--back $z$ varies \good{smoothly along the spiral}.
-        \item Same layout for airplanes and chairs: a \emph{shared} positional code.
-        \item $x$, $y$ much less organised in this plane.
-      \end{itemize}
-      \smallskip
-      Drop 50\% of latents: Chamfer $0.016\to0.017$ (airplanes). Zero one channel: up to $\times 13$
-      (backup slide).
-    \end{column}
-  \end{columns}
+  
 \end{frame}
 
 % ---------------- Track B ----------------
@@ -542,12 +432,6 @@
     \begin{column}{0.53\textwidth}
       \includegraphics[width=\textwidth]{figures/c0_2/training_history.png}
       \small
-      \begin{itemize}
-        \item Validation IoU \textbf{0.720} (270 shapes) vs.\ \textbf{0.816} in the paper.
-        \item Converged for this schedule: $+0.0005$ over the last 4 epochs.
-        \item From epoch 20 the validation BCE is flat while training BCE keeps falling.
-        \item KL $\approx 3.4$ nats per value: posteriors are far from $\mathcal N(0,1)$.
-      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
@@ -561,19 +445,6 @@
       \small
       First 5 test shapes per class, posterior mean, $129^3$ grid:
 
-      \smallskip
-      \begin{tabular}{@{}lccc@{}}\toprule
-        & IoU & near-surf.\ IoU & F-score\\\midrule
-        chairs & 0.738 & 0.558 & 0.576\\
-        airplanes & 0.811 & 0.632 & 0.900\\\bottomrule
-      \end{tabular}
-
-      \medskip
-      \begin{itemize}
-        \item Coarse volume is kept; \alert{thin parts break} (detached chair legs, holes in backs).
-        \item Airplanes are easier than chairs, as with the full model.
-        \item 10 shapes only: an illustration, not a benchmark. Our Chamfer is not computed like the paper's.
-      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
@@ -585,22 +456,7 @@
     \end{column}
     \begin{column}{0.48\textwidth}
       \small
-      Each latent colored by $x$, $y$, $z$ of its FPS seed. Metric $r$: correlation between pairwise
-      distances of latents (2-D) and of their seeds (3-D), 100 shapes per class.
-
-      \medskip
-      \begin{tabular}{@{}lcc@{}}\toprule
-        mean $r$ & trained & untrained\\\midrule
-        chairs & $\mathbf{0.34}\pm0.09$ & $0.05\pm0.04$\\
-        airplanes & $\mathbf{0.26}\pm0.14$ & $0.02\pm0.03$\\\bottomrule
-      \end{tabular}
-
-      \medskip
-      \begin{itemize}
-        \item Training creates a \good{partial} geometric layout: one side of the chair, its back and
-              its legs fall in separate regions.
-        \item A 3-D layout cannot fit isometrically in 2 channels: $r$ stays moderate.
-      \end{itemize}
+      Each latent colored by $x$, $y$, $z$ of its FPS seed. 
     \end{column}
   \end{columns}
 \end{frame}
@@ -614,15 +470,6 @@
     \begin{column}{0.5\textwidth}
       Distance between two shapes $=$ mean distance under the optimal one-to-one matching of their
       256 latents (all 145\,530 test pairs).
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \scriptsize
-      \begin{tabular}{@{}lcc@{}}\toprule
-        & trained & untrained\\\midrule
-        between / within class & 1.27 & 1.14\\
-        AUC (within $<$ between) & \textbf{0.70} & 0.59\\
-        nearest neighbour same class & \textbf{1.00} & 0.75\\\bottomrule
-      \end{tabular}
     \end{column}
   \end{columns}
   \smallskip
@@ -657,10 +504,10 @@
   \small
   \begin{enumerate}
     \item \textbf{The paper's answer:} a set of position-free vectors + attention gives a latent that is
-          both accurate (IoU 0.965) and generatable; it became the default 3D shape tokenizer.
+          both accurate (IoU 0.965) and generatable.
     \item \textbf{Positions are not lost, they are learned.} On the released model, the decoder is
           exactly permutation invariant, yet its attention is sparse and roughly local, and latents can be
-          recombined like parts ($p<10^{-34}$). The front--back coordinate is laid out smoothly in two channels.
+          recombined like parts. 
     \item \textbf{Two channels still carry a shape.} Our $\Co=2$ model (39M parameters, 2 classes, 11 GPU-hours)
           reaches IoU 0.72 (paper: 0.816 with the full budget), keeps coarse volume and class structure,
           loses thin parts.
