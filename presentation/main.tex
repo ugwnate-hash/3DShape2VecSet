@@ -3,11 +3,12 @@
 % Build: latexmk -pdf main.tex
 %
 % Time budget (about 1 min per slide):
-%   1. The paper and its answer ......... 2 min  (slides 2-3)
-%   2. Context ........................... 3 min  (4-5)
-%   3. Architecture ...................... 6 min  (6-10)
-%   4. Our experiments ................... 8 min  (11-20)
-%   5. Take-aways ........................ 1 min  (21)
+%   1. The paper and its answer ......... 2 min  (slide 2)
+%   2. Context ........................... 3 min  (3-4)
+%   3. Architecture ...................... 6 min  (5-9)
+%   4. What the paper solves ............. 4 min  (10-13)
+%   5. Our experiments ................... 8 min  (14-23)
+%   6. Take-aways ........................ 1 min  (24)
 %   Appendix: backup slides for questions.
 
 \documentclass[aspectratio=169,10pt]{beamer}
@@ -49,7 +50,7 @@
   {\footnotesize Zhang, Tang, Nie\ss{}ner, Wonka --- ACM TOG 42(4), SIGGRAPH 2023}}
 \author{Nathan Ugwonali, Olesia Zaichenko} % TODO: add teammates
 \institute{MVA --- Geometry Processing and Geometric Deep Learning}
-\date{December 2026}
+\date{December 2026\hfill\raisebox{-0.35\height}[0pt][0pt]{\includegraphics[height=0.9cm, interpolate=true]{figures/authors/airplane_seed0.png}}\hspace*{2.5cm}}
 
 \begin{document}
 
@@ -209,8 +210,8 @@
 \end{frame}
 
 \begin{frame}{Encoder: point queries summarise the whole shape}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}
       \small
       \textbf{Fourier embedding} of a point $\mathbf p\in\mathbb R^3$:
       \[
@@ -222,30 +223,45 @@
       \textbf{Cross-attention}, $M$ queries over $N=2048$ inputs:
       \[
         \mathbf f_i=\sum_{j=1}^{N}\operatorname{softmax}_j\!\Big(\tfrac{\mathbf q_i^\top\mathbf k_j}{\sqrt d}\Big)\,\mathbf v_j ,
-        \qquad \mathbf q_i=W_q\gamma(\mathbf p^{0}_i)
       \]
+      with $\mathbf q_i=W_q\gamma(\mathbf p^{0}_i)$.
 
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.55\textwidth}
       \centering
-      \begin{tikzpicture}[scale=1.35]
+      \begin{tikzpicture}[scale=1.95]
+        % 48 surface samples along the outline, named in1 ... in48
         \draw[thick, fill=black!4, postaction={decorate}, decoration={markings,
-          mark=between positions 0.01 and 1 step 0.025 with {\fill[black!45] (0,0) circle (0.6pt);}}] \blob;
-        \foreach \p in {(0.05,0.15),(1.55,0.2),(1.6,1.15),(0.35,1.3)}{\fill[latent] \p circle (2.2pt);}
-        \coordinate (q) at (1.55,0.2);
-        \foreach \t/\w in {(1.85,0.7)/1.2,(1.3,0.1)/1.2,(0.7,0.0)/0.7,(1.6,1.15)/0.5,(0.0,0.6)/0.3}{
-          \draw[latent, line width=\w pt, opacity=0.8] (q) -- \t;}
-        \node[font=\tiny, text=latent, align=center] at (0.9,-0.4) {an FPS query attends to\\all input points (soft, global)};
-        \node[font=\tiny, text=black!60] at (0.9,1.7) {grey: 2048 inputs \quad teal: $M$ FPS seeds};
+          mark=between positions 0 and 0.99 step 0.02083 with {%
+            \coordinate (in\pgfkeysvalueof{/pgf/decoration/mark info/sequence number});}}] \blob;
+        % one FPS seed attends to every input point (width ~ weight)
+        \coordinate (q) at (in19);
+        \foreach \j in {1,...,48}{
+          \path let \p1=($(in\j)-(q)$), \n1={veclen(\x1,\y1)} in
+            \pgfextra{\pgfmathsetmacro\lw{0.1+1.2*exp(-\n1/28)}\xdef\lw{\lw}};
+          \draw[latent, line width=\lw pt, opacity=0.5] (q) -- (in\j);}
+        \foreach \j in {1,...,48}{\fill[black!55] (in\j) circle (1.1pt);}
+        % the M seeds chosen by FPS (every 6th sample here)
+        \foreach \j in {1,7,...,43}{\fill[latent] (in\j) circle (2.8pt);}
+        \draw[latent!70!black, thick] (q) circle (5pt);
+        % output: the set of latents; the circled seed becomes f_i
+        \foreach \r in {0,...,7}{\vecrow{2.45}{\r*0.19}}
+        \draw[latent!70!black, thick] (2.42,1.30) rectangle ++(0.58,0.19);
+        \node[font=\small, text=latent!70!black, anchor=west] at (3.02,1.395) {$\mathbf f_i$};
+        \draw[arr, latent!70!black] (q) ++(0.1,0.08) to[bend left=30] (2.4,1.395);
+        \node[font=\small] at (2.71,-0.2) {$\{\mathbf f_1,\dots,\mathbf f_M\}$};
+        % legend
+        \node[font=\footnotesize, align=center] at (1.5,-0.55)
+          {\textcolor{black!60}{grey: 2048 inputs} \quad \textcolor{latent}{teal: $M$ FPS seeds}\\
+           \textcolor{latent!70!black}{an FPS query attends to all input points (soft, global)}};
       \end{tikzpicture}
-      \medskip
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Decoder: interpolation is learned, not designed}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
       \small
       \textbf{3DShape2VecSet}: the kernel is replaced by attention on features only
       \[
@@ -260,18 +276,23 @@
         \item before it, $L$ self-attention blocks let latents exchange information.
       \end{itemize}
     \end{column}
-    \begin{column}{0.47\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
-      \begin{tikzpicture}[scale=1.35]
+      \begin{tikzpicture}[scale=1.75]
+        % 3-D space: only the query lives here
         \draw[thick, fill=black!4] \blob;
-        \foreach \p in {(0.05,0.15),(0.7,0.0),(1.3,0.1),(1.85,0.7),(1.6,1.15),(0.9,1.15),(0.35,1.3),(-0.15,0.8),(0.6,0.6),(1.2,0.7)}{
-          \fill[black!35] \p circle (1.8pt);}
-        \coordinate (x) at (1.55,0.45);
-        \foreach \t/\w in {(1.3,0.1)/2.0,(1.85,0.7)/1.6,(1.2,0.7)/1.0,(1.6,1.15)/0.5,(0.05,0.15)/0.35}{
-          \draw[plane, line width=\w pt, opacity=0.85] (x) -- \t; \fill[plane] \t circle (1.8pt);}
-        \node[text=plane, font=\large] at (x) {$\times$};
-        \node[font=\scriptsize, text=plane] at (1.75,0.3) {$\mathbf x$};
-        \node[font=\tiny, align=center, text=black!70] at (0.85,-0.45)
+        \coordinate (x) at (1.0,0.6);
+        \node[font=\footnotesize, text=muted] at (0.75,1.6) {3-D space};
+        % the latent set: tokens with no position (order and layout are arbitrary)
+        \node[font=\footnotesize, text=muted] at (3.05,1.6) {latent set $\{\mathbf f_i\}$};
+        \draw[black!35, dashed, rounded corners=6pt] (2.6,-0.25) rectangle (3.5,1.45);
+        \def\tokens{2.78/1.24/0.3, 2.9/1.04/2.0, 2.72/0.84/0.5, 2.86/0.64/1.3,
+                    2.76/0.44/0.25, 2.92/0.24/0.8, 2.74/0.04/0.2, 2.88/-0.16/0.45}
+        \foreach \tx/\ty/\w in \tokens{\draw[plane, line width=\w pt, opacity=0.8] (x) -- (\tx,\ty+0.065);}
+        \foreach \tx/\ty/\w in \tokens{\vecrow{\tx}{\ty}}
+        \node[text=plane, font=\Large] at (x) {$\times$};
+        \node[font=\small, text=plane] at (1.0,0.38) {$\mathbf x$};
+        \node[font=\footnotesize, align=center, text=black!70] at (1.7,-0.62)
           {weights $=$ attention of $\mathbf x$ on the latents;\\
            we \emph{measure} in Part 4 whether they are local};
       \end{tikzpicture}
@@ -335,6 +356,139 @@
 \end{frame}
 
 % =====================================================================
+\section{What the paper solves}
+
+\begin{frame}{Three earlier latents, three problems}
+  \begin{columns}[T]
+    % ---- DeepSDF / OccNet ----
+    \begin{column}{0.31\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.6]
+        \draw[thick, fill=black!5] \blob;
+        \draw[arr] (2.0,0.7) -- (2.45,0.7);
+        \foreach \k in {0,...,5}{\draw[black!60, fill=latent!35] (2.55,0.2+\k*0.17) rectangle ++(0.17,0.17);}
+      \end{tikzpicture}\\[2pt]
+      {\small\textbf{DeepSDF, OccNet} (2019)}\\
+      {\scriptsize one global vector per shape}
+      \par\medskip\raggedright\scriptsize
+      \textcolor{plane}{\textbf{Problem.}} The whole shape is squeezed into a single vector:
+      fine detail is lost and surfaces come out smooth.
+      \par\smallskip
+      \textcolor{latent!70!black}{\textbf{Fix.}} $M=512$ vectors: the detail is spread over a set.
+    \end{column}
+    % ---- ConvONet ----
+    \begin{column}{0.31\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.6]
+        \foreach \i in {0,...,6}{\foreach \j in {0,...,4}{
+          \draw[black!25, fill=latent!12] (-0.2+\i*0.3,-0.05+\j*0.3) rectangle ++(0.3,0.3);}}
+        \draw[thick] \blob;
+      \end{tikzpicture}\\[2pt]
+      {\small\textbf{ConvONet} (2020)}\\
+      {\scriptsize dense grid / triplanes of local features}
+      \par\medskip\raggedright\scriptsize
+      \textcolor{plane}{\textbf{Problem.}} The surface is 2-D but the grid fills the 3-D volume:
+      most cells are empty, memory grows with the resolution, so the resolution stays low.
+      \par\smallskip
+      \textcolor{latent!70!black}{\textbf{Fix.}} Latents only where the shape is (FPS seeds);
+      $M$ does not depend on a resolution.
+    \end{column}
+    % ---- 3DILG ----
+    \begin{column}{0.31\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.6]
+        \draw[thick, fill=black!5, postaction={decorate}, decoration={markings,
+          mark=between positions 0.02 and 1 step 0.125 with {\fill[plane] (0,0) circle (2pt);}}] \blob;
+        \node[text=plane, font=\scriptsize, overlay] at (2.35,1.35) {$(\mathbf x_i,\mathbf f_i)$};
+      \end{tikzpicture}\\[2pt]
+      {\small\textbf{3DILG} (2022)}\\
+      {\scriptsize irregular grid of latents}
+      \par\medskip\raggedright\scriptsize
+      \textcolor{plane}{\textbf{Problem.}} Latents are tied to positions $\mathbf x_i$, so the
+      generator must output both: features vector-quantised, positions discretised,
+      sampled token by token (autoregressive).
+      \par\smallskip
+      \textcolor{latent!70!black}{\textbf{Fix.}} No positions: ``where'' lives inside $\mathbf f_i$;
+      a continuous $M\times\Co$ latent, generated by diffusion.
+    \end{column}
+  \end{columns}
+
+  \bigskip
+  \centering\small
+  A latent must be \textbf{detailed} (unlike DeepSDF), \textbf{sparse} (unlike ConvONet)
+  and \textbf{position-free and continuous} (unlike 3DILG).
+\end{frame}
+
+\begin{frame}{What the paper shows}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Faithful.} On ShapeNet (55 categories), reconstruction beats SOTA, with latent of $M\times\Co$ numbers.
+
+      \medskip
+      \textbf{Generatable.} Diffusion on the set beats the autoregressive 3DILG,
+      a latent-grid baseline and the point-cloud diffusion PVD.
+
+      \medskip
+      \textbf{General.} The same autoencoder serves five tasks; only the condition $c$ of the
+      diffusion model changes. Completion from a partial scan is more accurate and more diverse than ShapeFormer's (qualitative).
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figures/paper/denoising_network.png}\\[2pt]
+      {\scriptsize The condition (category, text, image, partial scan) enters through cross-attention.\par}
+    \end{column}
+  \end{columns}
+  \src{Fig. 7 of the paper.}
+\end{frame}
+
+\begin{frame}{Better reconstruction: autoencoding a point cloud}
+  \centering
+  \begin{tikzpicture}
+    \node[inner sep=0, anchor=south west] (img) at (0,0)
+      {\includegraphics[width=0.9\textwidth]{figures/paper/reconstruction_compare.png}};
+    % column headers
+    \foreach \lab [count=\j from 0] in {Input, GT, OccNet, ConvONet, IF-Net, 3DILG}{
+      \node[anchor=base, font=\small] at ($(img.north west)!{(\j+0.5)/7}!(img.north east)+(0,0.12)$) {\lab};}
+    \node[anchor=base, font=\small\bfseries, text=latent!70!black]
+      at ($(img.north west)!{6.5/7}!(img.north east)+(0,0.12)$) {Ours};
+    % separators: input/GT | baselines | ours
+    \foreach \f in {2,6}{\draw[black!35, dashed]
+      ($(img.south west)!{\f/7}!(img.south east)$) -- ($(img.north west)!{\f/7}!(img.north east)+(0,0.4)$);}
+    % highlight our column
+    \draw[latent, thick, rounded corners=4pt]
+      ($(img.south west)!{6/7}!(img.south east)+(0.05,-0.08)$) rectangle ($(img.north east)+(0.05,0.42)$);
+  \end{tikzpicture}
+
+  \medskip
+  \small Surface reconstruction from the input point cloud (hard ShapeNet test shapes):
+  3DShape2VecSet appears to be the best reconstructor; slats, rails and spindles survive.
+  \src{Fig. 8 of the paper (3 of its 9 rows; ``Ours'' is the point-query version).}
+\end{frame}
+
+\begin{frame}{Better generation: unconditional samples}
+  \centering
+  \begin{tikzpicture}
+    \node[inner sep=0, anchor=south west] (img) at (0,0)
+      {\includegraphics[width=0.82\textwidth]{figures/paper/uncond_generation.png}};
+    % highlight our row
+    \draw[latent, thick, rounded corners=4pt]
+      ($(img.south west)+(-2.0,-0.05)$) rectangle ($(img.south west)!0.25!(img.north west)+(0,0.02)+(img.south east)-(img.south west)+(0.05,0)$);
+    \foreach \lab/\sub/\f in {PVD/point-cloud diffusion/0.88, Grid-$8^3$/latent grid/0.63,
+                              3DILG/autoregressive/0.376}{
+      \node[anchor=east, align=right, font=\small] at ($(img.south west)!\f!(img.north west)$)
+        {\lab\\[-2pt]{\tiny\color{muted}\sub}};}
+    \node[anchor=east, align=right, font=\small, text=latent!70!black] at ($(img.south west)!0.121!(img.north west)$)
+      {\textbf{Ours}\\[-2pt]{\tiny\color{muted}diffusion on the set}};
+  \end{tikzpicture}
+
+  \medskip
+  \small Shape generation with no condition, for different models (all trained on full ShapeNet):
+  3DShape2VecSet appears to be the best generator.
+  \src{Fig. 9 of the paper.}
+\end{frame}
+
+% =====================================================================
 \section{Our experiments}
 
 \begin{frame}{Two tracks}
@@ -364,9 +518,10 @@
         \textbf{Questions:} what does a 2-D latent space look like? Does it keep geometry and
         class structure?
         \begin{itemize}\footnotesize
-          \item training and reconstruction
-          \item latents vs.\ geometry of one shape
+          \item training
           \item chairs vs.\ airplanes, against an untrained encoder
+          \item reconstruction
+          \item latents vs.\ geometry of one shape
           \item interpolation between latent sets
         \end{itemize}
       \end{block}
@@ -408,60 +563,51 @@
 \end{frame}
 
 % ---------------- Track B ----------------
-\begin{frame}{B1. Training a $\Co=2$ model on a student budget}
+\begin{frame}{Training a $\Co=2$ model on a student budget}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/c0_2/training_history.png}
+
+  \smallskip
+  \scriptsize
   \begin{columns}[T]
-    \begin{column}{0.45\textwidth}
-      \scriptsize
+    \begin{column}{0.48\textwidth}
+      \centering
       \begin{tabular}{@{}lll@{}}\toprule
         & paper & ours\\\midrule
         $\Co$ & 2 (ablation) & \textbf{2}\\
         latents $M$ & 512 & 256\\
         decoder blocks $L$ & 24 & 8\\
         categories & 55 & airplane, chair\\
-        points / shape & 500k/500k/100k & 50k/50k/30k\\
+        points / shape & 500k/500k/100k & 50k/50k/30k\\\bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tabular}{@{}lll@{}}\toprule
+        & paper & ours\\\midrule
         epochs & 200 & 40\\
         precision & fp32 & fp16 (Fourier in fp32)\\
         parameters & 106M & 39M\\
         hardware & 4 GPUs & 2$\times$T4, $\approx$11 h\\\bottomrule
       \end{tabular}
-
-      \medskip
-      Unchanged: encoder, KL weight $10^{-3}$, 2048 input points, effective batch 512, learning rate.
-      10\,013 training shapes (3\,742 airplanes, 6\,271 chairs).
-    \end{column}
-    \begin{column}{0.53\textwidth}
-      \includegraphics[width=\textwidth]{figures/c0_2/training_history.png}
-      \small
     \end{column}
   \end{columns}
+
+  \smallskip
+  Unchanged: encoder, KL weight $10^{-3}$, 2048 input points, effective batch 512, learning rate.
+  10\,013 training shapes (3\,742 airplanes, 6\,271 chairs).
 \end{frame}
 
-\begin{frame}{B2. What two channels can reconstruct}
-  \begin{columns}[c]
-    \begin{column}{0.58\textwidth}
-      \includegraphics[width=\textwidth]{figures/c0_2/reconstructions.png}
-    \end{column}
-    \begin{column}{0.4\textwidth}
-      \small
-      First 5 test shapes per class, posterior mean, $129^3$ grid:
+\begin{frame}{What two channels can reconstruct}
+  \centering
+  % trim: keep only the two chair rows (drop the figure's title and the airplane rows)
+  \includegraphics[width=0.92\textwidth, trim=0 655 0 85, clip]{figures/c0_2/reconstructions.png}
 
-    \end{column}
-  \end{columns}
+  \medskip
+  \small First 5 test chairs, posterior mean, $129^3$ grid.
 \end{frame}
 
-\begin{frame}{B3. Does the 2-D layout follow the 3-D geometry?}
-  \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
-      \includegraphics[width=\textwidth]{figures/c0_2/one_shape.png}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \small
-      Each latent colored by $x$, $y$, $z$ of its FPS seed. 
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{B4. Chairs vs.\ airplanes in the latent plane}
+\begin{frame}{Chairs vs.\ airplanes in the latent plane}
   \centering
   \includegraphics[width=0.85\textwidth]{figures/c0_2/many_shapes.png}
 
@@ -477,7 +623,16 @@
   An untrained encoder already separates them partly: only the gap matters.
 \end{frame}
 
-\begin{frame}{B5. Interpolating latent sets: matching matters}
+\begin{frame}{Does the 2-D layout follow the 3-D geometry?}
+  \centering
+  % trim: keep only the chair half (drop the figure's title and the airplane half)
+  \includegraphics[width=0.82\textwidth, trim=0 985 0 33, clip]{figures/c0_2/one_shape.png}
+
+  \medskip
+  \small Each latent colored by $x$, $y$, $z$ of its FPS seed.
+\end{frame}
+
+\begin{frame}{Interpolating latent sets: matching matters}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \includegraphics[width=\textwidth]{figures/c0_2/interpolation.png}
@@ -497,30 +652,45 @@
   \end{columns}
 \end{frame}
 
-% =====================================================================
-\section{Take-aways}
+\begin{frame}{Chair $\to$ airplane: sliding $\alpha$}
+  \centering
+  % one overlay per alpha = 0, 0.1, ..., 1 (frames rendered from the notebook's interactive explorer)
+  \foreach \k [count=\n, evaluate=\k as \pct using int(100-10*\k)] in {0,...,10}{%
+    \only<\n>{%
+      \colorlet{knob}{chair!\pct!plane}%
+      \includegraphics[height=0.62\textheight]{figures/c0_2/interp_slider/latents_\ifnum\k<10 0\fi\k.png}\hspace{1.2cm}%
+      \includegraphics[height=0.5\textheight]{figures/c0_2/interp_slider/mesh_\ifnum\k<10 0\fi\k.png}\\[4pt]
+      \begin{tikzpicture}
+        \draw[line width=3pt, black!15, line cap=round] (0,0) -- (9,0);
+        \draw[line width=3pt, knob, line cap=round] (0,0) -- (0.9*\k,0);
+        \foreach \t in {0,...,10}{\fill[black!35] (0.9*\t,-0.22) circle (0.6pt);}
+        \node[anchor=east, font=\small, text=chair] at (-0.3,0) {chair};
+        \node[anchor=west, font=\small, text=plane] at (9.3,0) {airplane};
+        \fill[white] (0.9*\k,0) circle (6pt);
+        \draw[knob, line width=1.5pt] (0.9*\k,0) circle (6pt);
+        \node[above=5pt, font=\small\bfseries, text=knob] at (0.9*\k,0)
+          {$\alpha=\pgfmathparse{\k/10}\pgfmathprintnumber[fixed, precision=1, fixed zerofill]{\pgfmathresult}$};
+      \end{tikzpicture}%
+    }%
+  }
+\end{frame}
 
-\begin{frame}{Take-aways}
+% =====================================================================
+\section{Conclusion}
+
+\begin{frame}{Conclusion}
   \small
   \begin{enumerate}
-    \item \textbf{The paper's answer:} a set of position-free vectors + attention gives a latent that is
-          both accurate (IoU 0.965) and generatable.
-    \item \textbf{Positions are not lost, they are learned.} On the released model, the decoder is
-          exactly permutation invariant, yet its attention is sparse and roughly local, and latents can be
-          recombined like parts. 
-    \item \textbf{Two channels still carry a shape.} Our $\Co=2$ model (39M parameters, 2 classes, 11 GPU-hours)
-          reaches IoU 0.72 (paper: 0.816 with the full budget), keeps coarse volume and class structure,
-          loses thin parts.
-    \item \textbf{The set structure matters in practice:} interpolation needs a matching first.
+    \item We saw that performing massive ablations on the architecture does reduces the performance of the model but up to a controled extent. We therefore think there is room for a more frugal version of the architecture so that it can be trained and ran on several use cases such as medical imaging or video games.
+    \item We believe that a small but versatile model is more valuable than one big model that requires lot of compute power. 
+    \item The latent space appears to reproduce the geometry of the 3D shape. A more extended study may be required. 
+    \item One of the main application of the latent space is morphing. The 512 latents for encoding 1 shape makes it much more tricky
   \end{enumerate}
 
   \medskip
-  \textbf{Limitations of our study.} Reduced budget and 2 categories for $\Co=2$; no diffusion model trained on
-  our latents; small samples for some probes; correlational evidence for ``locality''.
-
+  \textbf{Limitations of our study.} The conditional generation part of the model has not been evaluated or used in our experiments.
   \medskip
-  \textbf{Open questions.} Can diffusion model the non-Gaussian $\Co=2$ latents? Would an explicit
-  rotation-equivariant encoder help on unaligned data?
+  \textbf{Open questions.} Can a windowed attention be enough, as we saw that the attention is mostly focusing on the neighboring points? 
 \end{frame}
 
 \begin{frame}[standout]
