@@ -503,10 +503,10 @@
         \emph{spatial}? Does it behave like a set?
         \begin{itemize}\footnotesize
           \item reconstruction and generation
-          \item permutation and rotation
-          \item locality of the decoder's attention
-          \item swapping latents between shapes
-          \item what the channels store
+          \item rotation of the input
+          \item what each latent sees (decoder's attention)
+          \item the two most important channels
+          \item symmetry of the latents
         \end{itemize}
       \end{block}
     \end{column}
@@ -543,23 +543,64 @@
   {\scriptsize Class-conditional samples from the released diffusion model.}
 \end{frame}
 
-\begin{frame}{A2. A set, not a sequence; and not tied to one orientation}
-  
-\end{frame}
-
-\begin{frame}{A3. Is the decoder's attention local?}
+\begin{frame}{A2. Invariance to orientation}
   \centering
-  \includegraphics[height=0.5\textheight]{figures/authors/cell12_0.png}
+  \includegraphics[height=0.36\textheight]{figures/authors/rotation_0.png}\hfill
+  \includegraphics[height=0.36\textheight]{figures/authors/rotation_1.png}
 
-  \small
+  \medskip
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccc@{}}\toprule
+    rotation & $y$ 15$^\circ$ & $y$ 45$^\circ$ & $y$ 90$^\circ$ & $y$ 180$^\circ$ & $x$ 90$^\circ$ & $z$ 90$^\circ$\\\midrule
+    airplanes & $+.0002$ & $+.0006$ & $+.0001$ & $.0000$ & $-.0001$ & $+.0002$\\
+    chairs & $+.0004$ & $+.0016$ & $+.0005$ & $+.0003$ & $+.0005$ & $+.0012$\\\bottomrule
+  \end{tabular}
 
   \smallskip
-  Attention is \good{sparse} ($\sim$7 of 512 latents hold half the weight) and \good{roughly local}
-  (top latent closer than random: 400/400 shapes), but \alert{not nearest-neighbour}: not an RBF on the FPS seeds.
+  \scriptsize Change of Chamfer after rotating the input (50 + 50 shapes; error without rotation 0.016 / 0.025).
+
+  \medskip
+  \small The reconstruction \good{barely changes}, although the model was \alert{not trained with rotations}.
 \end{frame}
 
-\begin{frame}{A4. Swapping latents between shapes}
-  
+\begin{frame}{A3. What each latent sees}
+  \centering
+  \includegraphics[width=0.58\textwidth]{figures/authors/attention_airplane.png}\\
+  \includegraphics[width=0.58\textwidth]{figures/authors/attention_chair.png}
+
+  \small
+  Left: each surface point coloured by its main latent (largest decoder attention).
+  Right: the 30 latents one point attends to.\\
+  Attention is \good{sparse} ($\sim$7 of 512 latents hold half the weight) and \good{local}:
+  the main latent sits near the point (0.24 vs 0.69 for a random latent, airplanes; 200/200 shapes).
+\end{frame}
+
+\begin{frame}{A4. The two most important channels}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/authors/channels_17.png}
+
+  \small
+  Density of the latents of 200 airplanes and 200 chairs in the plane of channels 1 and 7, and the difference.
+  \begin{itemize}
+    \item Importance of a channel $=$ rise of the error when it is set to zero; channels 1 and 7 are the most important.
+    \item Latents of all shapes lie on the \good{same spiral}; the categories differ in where they put latents on it.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A5. Symmetric shape, non-symmetric latents}
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/authors/symmetry.png}
+
+  {\scriptsize Colour $=$ side of the latent (signed $x$). Left: channels 1, 7, grey lines join mirror pairs.
+  Then: channel 3 vs $x$, centres in 3-D, channel 0 vs $x$.\par}
+
+  \smallskip
+  \small
+  \begin{itemize}
+    \item The data are aligned: the symmetry plane is $x=0$ for 197/200 airplanes.
+    \item In channels 1, 7 mirror pairs coincide; \alert{channel 3 stores the side} (corr $-0.77$),
+          channel 0 the distance to the plane.
+  \end{itemize}
 \end{frame}
 
 % ---------------- Track B ----------------
