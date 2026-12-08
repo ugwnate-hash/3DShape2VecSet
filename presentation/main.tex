@@ -63,30 +63,13 @@
 \end{frame}
 
 % =====================================================================
-\section{The paper and its answer}
+\section{The paper main question}
 
-\begin{frame}{The question, and the paper's answer}
+\begin{frame}{The question}
   \textbf{Question.} How should the latent of a neural field be structured so that it is
   \emph{both} detailed enough to reconstruct shapes \emph{and} easy for a generative model to produce?
 
-  \medskip
-  \textbf{Answer.} Encode a shape as an \alert{unordered set of $M$ latent vectors with no positions},
-  $\{\mathbf f_1,\dots,\mathbf f_M\}\subset\mathbb R^{\Co}$, and decode it with attention.
-
-  \medskip
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \small
-      \begin{enumerate}
-        \item \textbf{Representation:} no grid, no coordinates; a shape is a set of tokens.
-        \item \textbf{Learned interpolation:} cross-attention replaces trilinear / $k$-NN interpolation.
-        \item \textbf{Compression:} a KL bottleneck on the \emph{channels} ($\Co$), not on the number of latents ($M$).
-        \item \textbf{Generation:} latent diffusion (EDM) directly on the $M\times\Co$ set; one model for
-              unconditional, class, text, image and partial-scan conditioning.
-      \end{enumerate}
-    \end{column}
-  \end{columns}
-  \src{Tables 3 and 6 of the paper.}
+  
 \end{frame}
 
 % =====================================================================
@@ -159,7 +142,7 @@
       \textbf{Ingredients the paper combines}
       \begin{itemize}
         \item Fourier positional encoding (NeRF);
-        \item farthest point sampling (PointNet++);
+        \item farthest point sampling (notably used by PointNet++);
         \item EDM diffusion (Karras et al., 2022).
       \end{itemize}
       \medskip
@@ -174,39 +157,13 @@
 
 \begin{frame}{Overview: a KL autoencoder for occupancy fields}
   \centering
-  \resizebox{\linewidth}{!}{\begin{tikzpicture}[node distance=0.35cm and 0.42cm]
-    % encoder row
-    \node[box] (P) {surface points\\$P\in\mathbb R^{2048\times 3}$};
-    \node[op, right=of P] (fps) {FPS\\$P_0\in\mathbb R^{M\times 3}$};
-    \node[op, right=of fps] (pe) {Fourier PE\\$\gamma(\cdot)\to\mathbb R^{512}$};
-    \node[op, right=of pe, minimum width=2.2cm] (xa) {cross-attention\\$Q=\gamma(P_0)$, $K,V=\gamma(P)$};
-    \node[kl, right=of xa] (kl) {KL bottleneck\\$\mu,\log\sigma^2\in\mathbb R^{M\times \Co}$};
-    % decoder row
-    \node[kl, below=1.7cm of kl] (z) {$\mathbf z\in\mathbb R^{M\times \Co}$\\(sampled)};
-    \node[op, left=of z] (proj) {linear\\$\Co\to 512$};
-    \node[op, left=of proj, minimum width=2.2cm] (sa) {self-attention\\$\times L$ \;($L=24$)};
-    \node[op, left=of sa] (qa) {cross-attention\\$Q=\gamma(\mathbf x)$, $K,V=\{\mathbf f_i\}$};
-    \node[box, left=of qa] (out) {FC $\to$ occupancy\\$\hat o(\mathbf x)\in[0,1]$};
-    \node[box, above=0.3cm of qa, fill=white] (x) {query $\mathbf x\in\mathbb R^3$};
-
-    \draw[arr] (P) -- (fps); \draw[arr] (fps) -- (pe); \draw[arr] (pe) -- (xa); \draw[arr] (xa) -- (kl);
-    \draw[arr] (P.north) to[bend left=20] node[dim, above] {all 2048 points as keys} (pe.north);
-    \draw[arr] (kl) -- (z); \draw[arr] (z) -- (proj); \draw[arr] (proj) -- (sa);
-    \draw[arr] (sa) -- node[dim, below] {$\{\mathbf f_i\}$} (qa); \draw[arr] (qa) -- (out); \draw[arr] (x) -- (qa);
-
-    \begin{scope}[on background layer]
-      \node[fit=(P)(kl), draw=black!30, dashed, rounded corners, inner sep=6pt,
-            label={[dim, anchor=south east]north east:encoder: one cross-attention block}] {};
-      \node[fit=(out)(z)(x), draw=black!30, dashed, rounded corners, inner sep=6pt,
-            label={[dim, anchor=north west]south west:decoder: all $L$ self-attention blocks are after the bottleneck}] {};
-    \end{scope}
-    \node[font=\scriptsize, text=plane, right=0.15cm of z, align=left] {stage 2:\\diffusion\\lives here};
-  \end{tikzpicture}}
+  \includegraphics[width=\textwidth]{figures/paper/autoencoder_overview.png}
 
   \medskip
   \small
   $\displaystyle \mathcal L = \mathrm{BCE}_{\text{volume}} + 0.1\,\mathrm{BCE}_{\text{near-surface}}
      + 10^{-3}\,\mathrm{KL}\big(q(\mathbf z\mid P)\,\|\,\mathcal N(0,I)\big)$\\
+  \src{Figure from the paper.}
 \end{frame}
 
 \begin{frame}{Encoder: point queries summarise the whole shape}
@@ -224,7 +181,11 @@
       \[
         \mathbf f_i=\sum_{j=1}^{N}\operatorname{softmax}_j\!\Big(\tfrac{\mathbf q_i^\top\mathbf k_j}{\sqrt d}\Big)\,\mathbf v_j ,
       \]
-      with $\mathbf q_i=W_q\gamma(\mathbf p^{0}_i)$.
+      Two choices of queries $\mathbf q_i$:
+      \begin{itemize}\footnotesize
+        \item \textbf{learned}: $M$ free vectors, shared by all shapes;
+        \item \textbf{point}: $\mathbf q_i=W_q\gamma(\mathbf p^{0}_i)$, $P_0=\mathrm{FPS}(P)$ (released model).
+      \end{itemize}
 
     \end{column}
     \begin{column}{0.55\textwidth}
@@ -257,6 +218,34 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Farthest point sampling: where the point queries come from}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small
+      Pick $M$ of the $N$ input points, greedily:
+      \begin{enumerate}\footnotesize
+        \item start from a random point $\mathbf p^0_1\in P$;
+        \item repeat $M-1$ times: add the point farthest from those already chosen,
+          \[
+            \mathbf p^0_{k+1}=\arg\max_{\mathbf p\in P}\ \min_{i\le k}\,\|\mathbf p-\mathbf p^0_i\|.
+          \]
+      \end{enumerate}
+      {\footnotesize Cost $O(NM)$: keep each point's distance to the chosen set.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}\footnotesize
+        \item Here $N=2048\to M=512$ (ratio $1/4$, \texttt{torch\_cluster.fps}).
+        \item Seeds cover the whole surface, even where the sampling is sparse.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \centering
+  \includegraphics[height=0.37\textheight]{figures/fps/random_vs_fps.png}\\[-2pt]
+  {\scriptsize Toy 2-D surface: red marks the point worst covered by the seeds. FPS picks 1--4 are numbered.\par}
 \end{frame}
 
 \begin{frame}{Decoder: interpolation is learned, not designed}
@@ -331,28 +320,56 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Stage 2: diffusion on the set}
+\begin{frame}{The loss, term by term}
   \centering
-  \begin{tikzpicture}[node distance=0.4cm and 0.5cm]
-    \node[kl] (zt) {$\mathbf z_T\sim\mathcal N(0,\sigma_{\max}^2 I)$\\$M\times\Co$};
-    \node[op, right=of zt, minimum width=3.6cm] (den) {denoiser $D_\theta(\mathbf z;\sigma,c)$: 24 blocks\\
-      self-attn over the set $\cdot$ cross-attn to $c$\\ adaptive LayerNorm on $\sigma$ $\cdot$ \emph{no positional embedding}};
-    \node[kl, right=of den] (z0) {$\mathbf z_0$\\$M\times\Co$};
-    \node[box, right=of z0] (dec) {AE decoder\\+ marching cubes};
-    \node[box, above=0.3cm of den, fill=white] (c) {condition $c$: class / text / image / partial scan};
-    \draw[arr] (zt) -- (den); \draw[arr] (den) -- (z0); \node[dim, below=0.05cm of den] {EDM sampler, 35 network calls}; \draw[arr] (z0) -- (dec);
-    \draw[arr] (c) -- (den);
-  \end{tikzpicture}
+  $\displaystyle \mathcal L = \underbrace{\mathrm{BCE}_{\text{volume}}\vphantom{\big(}}_{\text{coarse shape}}
+     + \underbrace{0.1\,\mathrm{BCE}_{\text{near-surface}}\vphantom{\big(}}_{\text{boundary}}
+     + \underbrace{10^{-3}\,\mathrm{KL}\big(q(\mathbf z\mid P)\,\|\,\mathcal N(0,I)\big)}_{\text{latent scale}}$
 
-  \medskip
-  \includegraphics[width=\textwidth]{figures/authors/cell04_0.png}
-  {\scriptsize Our run of the released class-conditional model (chair): the denoiser's estimate of $\mathbf z_0$, decoded, at 8 of the 35 network calls.}
+  \bigskip
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Occupancy terms}: 1024 + 1024 query points per shape.
+      \begin{itemize}\footnotesize
+        \item \emph{volume}: uniform in the bounding box; mostly far from the surface, so they fix
+              inside/outside. IoU is measured on these.
+        \item \emph{near-surface}: sampled close to the surface, where the boundary is decided;
+              they carry the detail, with $10\times$ less weight.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{KL term}, averaged over the $M\times\Co$ entries:\\[4pt]
+      \centerline{$\tfrac{1}{M\Co}\sum_{i,c}\tfrac12\big(\mu_{ic}^2+\sigma_{ic}^2-1-\log\sigma_{ic}^2\big)$}
+      \begin{itemize}\footnotesize
+        \item a mean, not a sum, and weighted $10^{-3}$: far weaker than a VAE's ELBO;
+        \item it only keeps the latents near unit scale, ready for diffusion;
+        \item our $\Co=2$ model: posterior std $\approx 0.03$--$0.06$ vs.\ 1 for the prior,
+              so the encoder is almost deterministic.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \src{engine\_ae.py (loss), models\_ae.py (KL).}
+\end{frame}
 
-  \medskip
-  \small
-  Generation results (paper): surface-FPD \textbf{0.76} vs 1.89 for 3DILG (unconditional);
-  rendering-FID \textbf{17.08} vs 270.64 for PVD (class-conditional).
-  \src{Tables 6 and 7 of the paper. Denoiser: models\_class\_cond.py (kl\_d512\_m512\_l8\_d24\_edm).}
+\begin{frame}{Stage 2: diffusion on the set}
+  \vspace*{0pt plus 1filll}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[height=0.62\textheight]{figures/paper/denoising_network.png}\\[-2pt]
+      {\scriptsize The condition (category, text, image, partial scan) enters through cross-attention.\par}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      Generation results (paper): surface-FPD \textbf{0.76} vs 1.89 for 3DILG (unconditional);
+      rendering-FID \textbf{17.08} vs 270.64 for PVD (class-conditional).
+    \end{column}
+  \end{columns}
+  \vspace{0pt plus 1filll}
+  \src{Fig. 7 and Tables 6, 7 of the paper. Denoiser: models\_class\_cond.py (kl\_d512\_m512\_l8\_d24\_edm).}
 \end{frame}
 
 % =====================================================================
@@ -420,26 +437,15 @@
 \end{frame}
 
 \begin{frame}{What the paper shows}
-  \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
-      \small
-      \textbf{Faithful.} On ShapeNet (55 categories), reconstruction beats SOTA, with latent of $M\times\Co$ numbers.
+  \textbf{Faithful.} On ShapeNet (55 categories), reconstruction beats SOTA, with latent of $M\times\Co$ numbers.
 
-      \medskip
-      \textbf{Generatable.} Diffusion on the set beats the autoregressive 3DILG,
-      a latent-grid baseline and the point-cloud diffusion PVD.
+  \medskip
+  \textbf{Generatable.} Diffusion on the set beats the autoregressive 3DILG,
+  a latent-grid baseline and the point-cloud diffusion PVD.
 
-      \medskip
-      \textbf{General.} The same autoencoder serves five tasks; only the condition $c$ of the
-      diffusion model changes. Completion from a partial scan is more accurate and more diverse than ShapeFormer's (qualitative).
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{figures/paper/denoising_network.png}\\[2pt]
-      {\scriptsize The condition (category, text, image, partial scan) enters through cross-attention.\par}
-    \end{column}
-  \end{columns}
-  \src{Fig. 7 of the paper.}
+  \medskip
+  \textbf{General.} The same autoencoder serves five tasks; only the condition $c$ of the
+  diffusion model changes. Completion from a partial scan is more accurate and more diverse than ShapeFormer's (qualitative).
 \end{frame}
 
 \begin{frame}{Better reconstruction: autoencoding a point cloud}
