@@ -155,6 +155,68 @@
 % =====================================================================
 \section{Architecture}
 
+\begin{frame}{The big picture: encode, then denoise}
+  \centering
+  \resizebox{\linewidth}{!}{\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+    % lanes
+    \fill[soft] (-0.9,1.0) rectangle (14.4,3.3);
+    \fill[plane!6] (-0.9,-2.1) rectangle (14.4,0.8);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=chair] at (-0.85,3.25)
+      {Stage 1: KL autoencoder (encoding)};
+    \node[anchor=south west, font=\footnotesize\bfseries, text=plane] at (-0.85,-2.05)
+      {Stage 2: diffusion on the latent set (denoising)};
+
+    % ---- stage 1 ----
+    \begin{scope}[shift={(-0.42,1.62)}, scale=0.55]
+      \draw[thick, fill=black!5, postaction={decorate}, decoration={markings,
+        mark=between positions 0.02 and 1 step 0.0625 with {\fill[black!55] (0,0) circle (1.6pt);}}] \blob;
+    \end{scope}
+    \node (P) at (0.1,2.0) [minimum width=1.1cm, minimum height=0.8cm] {};
+    \node at (0.1,1.25) {$P$: $N=2048$ points};
+    \node[op] (enc) at (2.3,2.0) {FPS queries\\+ cross-attn};
+    % {f_i}: M x C
+    \foreach \r in {0,...,4}{\vecrow{3.75}{1.6+\r*0.17}}
+    \node (f) at (4.01,2.02) [minimum width=0.6cm, minimum height=0.9cm] {};
+    \node at (4.01,2.65) {$\{\mathbf f_i\}$};
+    \node[dim] at (4.01,1.4) {$M\times C$};
+    \node[kl] (kl) at (5.6,2.0) {KL bottleneck\\$\mu,\sigma\to$ sample};
+    % {z_i}: M x C0
+    \foreach \r in {0,...,4}{\foreach \k in {0,1}{
+      \draw[black!60, fill=plane!35] (6.87+\k*0.13,1.6+\r*0.17) rectangle ++(0.13,0.13);}}
+    \node (z) at (7.0,2.02) [minimum width=0.4cm, minimum height=0.9cm] {};
+    \node at (7.0,2.65) {$\{\mathbf z_i\}$};
+    \node[dim] at (7.0,1.4) {$M\times\Co$};
+    \node[op] (up) at (8.6,2.0) {FC$_{\text{up}}$\\+ $L$ self-attn};
+    \node[op] (dec) at (10.5,2.0) {cross-attn\\to the set};
+    \node (x) at (10.5,2.95) {query $\mathbf x\in\mathbb R^3$};
+    \node (occ) at (12.0,2.0) {$\hat o(\mathbf x)$};
+    \node[box] (mc) at (13.5,2.0) {marching\\cubes};
+    \foreach \a/\b in {P/enc, enc/f, f/kl, kl/z, z/up, up/dec, dec/occ, occ/mc}{\draw[arr] (\a) -- (\b);}
+    \draw[arr] (x) -- (dec);
+
+    % ---- stage 2 ----
+    \node[align=center] (noise) at (1.9,-0.45) {$\mathbf z_T\sim\mathcal N(0,\sigma_{\max}^2 I)$\\[-1pt]{\color{muted}$M\times\Co$}};
+    \node[op, fill=plane!12, draw=plane!80!black] (den) at (5.6,-0.45)
+      {denoiser $D_\theta$\\self-attn + cross-attn to $c$};
+    \node (c) at (5.0,0.4) {condition $c$};
+    \draw[arr] (c) -- (c |- den.north);
+    \draw[arr] ([xshift=6mm]den.south) -- ++(0,-0.3) -| ([xshift=-6mm]den.south)
+      node[pos=0.25, below, font=\tiny, text=muted] {repeat: 18 steps, $\sigma$ from 80 to 0.002};
+    \foreach \r in {0,...,4}{\foreach \k in {0,1}{
+      \draw[black!60, fill=plane!35] (8.47+\k*0.13,-0.85+\r*0.17) rectangle ++(0.13,0.13);}}
+    \node (z0) at (8.6,-0.43) [minimum width=0.4cm, minimum height=0.9cm] {};
+    \node at (9.15,-0.43) {$\mathbf z_0$};
+    \draw[arr] (noise) -- (den);
+    \draw[arr] (den) -- (z0);
+    \draw[arr, plane] (z0) -- (up) node[midway, right, font=\tiny, text=plane, align=left] {same\\decoder};
+    \draw[arr, dashed, muted] (7.0,1.25) -- ([xshift=-2mm]den.north east)
+      node[pos=0.5, right, font=\tiny, text=muted] {training targets};
+  \end{tikzpicture}}
+
+  \medskip
+  \small Stage 1 is trained first; stage 2 learns to produce latent sets like those of the encoder.
+\end{frame}
+
 \begin{frame}{Overview: a KL autoencoder for occupancy fields}
   \centering
   \includegraphics[width=\textwidth]{figures/paper/autoencoder_overview.png}
@@ -248,6 +310,41 @@
   {\scriptsize Toy 2-D surface: red marks the point worst covered by the seeds. FPS picks 1--4 are numbered.\par}
 \end{frame}
 
+\begin{frame}{Compression: fewer channels, not fewer latents}
+  \centering
+  \includegraphics[width=0.55\textwidth, trim=0 0 0 19, clip]{figures/paper/kl_bottleneck.png}\\[-2pt]
+  {\scriptsize KL bottleneck: each latent is projected from $C$ to $\Co$ channels, sampled, then projected back.\par}
+  \medskip
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \small
+      \textbf{Number of latents $M$} (no KL), Table 4
+      \begin{tabular}{@{}lcccc@{}}\toprule
+        $M$ & 64 & 128 & 256 & 512\\\midrule
+        IoU & 0.916 & 0.940 & 0.956 & 0.965\\\bottomrule
+      \end{tabular}
+
+      \medskip
+      \textbf{Channels per latent $\Co$} ($M=512$), Table 5\\[2pt]
+      {\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lccccccc@{}}\toprule
+        $\Co$ & 1 & \alert{2} & 4 & 8 & 16 & 32 & 64\\\midrule
+        IoU & 0.727 & \alert{0.816} & 0.957 & 0.960 & 0.962 & 0.963 & 0.964\\\bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item From $\Co=64$ to $\Co=4$ (16$\times$ smaller) the IoU drops by $0.007$ only.
+        \item Halving $M$ costs about as much as dividing $\Co$ by 16.
+        \item Reconstruction saturates at $\Co\ge 8$, but generation does not: the paper's best
+              unconditional model uses $\Co=32$.
+        \item \alert{$\Co=2$ is the knee}: the last value before collapse.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Decoder: interpolation is learned, not designed}
   \begin{columns}[c]
     \begin{column}{0.47\textwidth}
@@ -285,37 +382,6 @@
           {weights $=$ attention of $\mathbf x$ on the latents;\\
            we \emph{measure} in Part 4 whether they are local};
       \end{tikzpicture}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Compression: fewer channels, not fewer latents}
-  \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
-      \small
-      \textbf{Number of latents $M$} (no KL), Table 4
-      \begin{tabular}{@{}lcccc@{}}\toprule
-        $M$ & 64 & 128 & 256 & 512\\\midrule
-        IoU & 0.916 & 0.940 & 0.956 & 0.965\\\bottomrule
-      \end{tabular}
-
-      \bigskip
-      \textbf{Channels per latent $\Co$} ($M=512$), Table 5\\[2pt]
-      {\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lccccccc@{}}\toprule
-        $\Co$ & 1 & \alert{2} & 4 & 8 & 16 & 32 & 64\\\midrule
-        IoU & 0.727 & \alert{0.816} & 0.957 & 0.960 & 0.962 & 0.963 & 0.964\\\bottomrule
-      \end{tabular}}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \small
-      \begin{itemize}
-        \item From $\Co=64$ to $\Co=4$ (16$\times$ smaller) the IoU drops by $0.007$ only.
-        \item Halving $M$ costs about as much as dividing $\Co$ by 16.
-        \item Reconstruction saturates at $\Co\ge 8$, but generation does not: the paper's best
-              unconditional model uses $\Co=32$.
-        \item \alert{$\Co=2$ is the knee}: the last value before collapse.
-      \end{itemize}
-      \medskip
     \end{column}
   \end{columns}
 \end{frame}
@@ -375,67 +441,6 @@
 % =====================================================================
 \section{What the paper solves}
 
-\begin{frame}{Three earlier latents, three problems}
-  \begin{columns}[T]
-    % ---- DeepSDF / OccNet ----
-    \begin{column}{0.31\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.6]
-        \draw[thick, fill=black!5] \blob;
-        \draw[arr] (2.0,0.7) -- (2.45,0.7);
-        \foreach \k in {0,...,5}{\draw[black!60, fill=latent!35] (2.55,0.2+\k*0.17) rectangle ++(0.17,0.17);}
-      \end{tikzpicture}\\[2pt]
-      {\small\textbf{DeepSDF, OccNet} (2019)}\\
-      {\scriptsize one global vector per shape}
-      \par\medskip\raggedright\scriptsize
-      \textcolor{plane}{\textbf{Problem.}} The whole shape is squeezed into a single vector:
-      fine detail is lost and surfaces come out smooth.
-      \par\smallskip
-      \textcolor{latent!70!black}{\textbf{Fix.}} $M=512$ vectors: the detail is spread over a set.
-    \end{column}
-    % ---- ConvONet ----
-    \begin{column}{0.31\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.6]
-        \foreach \i in {0,...,6}{\foreach \j in {0,...,4}{
-          \draw[black!25, fill=latent!12] (-0.2+\i*0.3,-0.05+\j*0.3) rectangle ++(0.3,0.3);}}
-        \draw[thick] \blob;
-      \end{tikzpicture}\\[2pt]
-      {\small\textbf{ConvONet} (2020)}\\
-      {\scriptsize dense grid / triplanes of local features}
-      \par\medskip\raggedright\scriptsize
-      \textcolor{plane}{\textbf{Problem.}} The surface is 2-D but the grid fills the 3-D volume:
-      most cells are empty, memory grows with the resolution, so the resolution stays low.
-      \par\smallskip
-      \textcolor{latent!70!black}{\textbf{Fix.}} Latents only where the shape is (FPS seeds);
-      $M$ does not depend on a resolution.
-    \end{column}
-    % ---- 3DILG ----
-    \begin{column}{0.31\textwidth}
-      \centering
-      \begin{tikzpicture}[scale=0.6]
-        \draw[thick, fill=black!5, postaction={decorate}, decoration={markings,
-          mark=between positions 0.02 and 1 step 0.125 with {\fill[plane] (0,0) circle (2pt);}}] \blob;
-        \node[text=plane, font=\scriptsize, overlay] at (2.35,1.35) {$(\mathbf x_i,\mathbf f_i)$};
-      \end{tikzpicture}\\[2pt]
-      {\small\textbf{3DILG} (2022)}\\
-      {\scriptsize irregular grid of latents}
-      \par\medskip\raggedright\scriptsize
-      \textcolor{plane}{\textbf{Problem.}} Latents are tied to positions $\mathbf x_i$, so the
-      generator must output both: features vector-quantised, positions discretised,
-      sampled token by token (autoregressive).
-      \par\smallskip
-      \textcolor{latent!70!black}{\textbf{Fix.}} No positions: ``where'' lives inside $\mathbf f_i$;
-      a continuous $M\times\Co$ latent, generated by diffusion.
-    \end{column}
-  \end{columns}
-
-  \bigskip
-  \centering\small
-  A latent must be \textbf{detailed} (unlike DeepSDF), \textbf{sparse} (unlike ConvONet)
-  and \textbf{position-free and continuous} (unlike 3DILG).
-\end{frame}
-
 \begin{frame}{What the paper shows}
   \textbf{Faithful.} On ShapeNet (55 categories), reconstruction beats SOTA, with latent of $M\times\Co$ numbers.
 
@@ -470,28 +475,6 @@
   \small Surface reconstruction from the input point cloud (hard ShapeNet test shapes):
   3DShape2VecSet appears to be the best reconstructor; slats, rails and spindles survive.
   \src{Fig. 8 of the paper (3 of its 9 rows; ``Ours'' is the point-query version).}
-\end{frame}
-
-\begin{frame}{Better generation: unconditional samples}
-  \centering
-  \begin{tikzpicture}
-    \node[inner sep=0, anchor=south west] (img) at (0,0)
-      {\includegraphics[width=0.82\textwidth]{figures/paper/uncond_generation.png}};
-    % highlight our row
-    \draw[latent, thick, rounded corners=4pt]
-      ($(img.south west)+(-2.0,-0.05)$) rectangle ($(img.south west)!0.25!(img.north west)+(0,0.02)+(img.south east)-(img.south west)+(0.05,0)$);
-    \foreach \lab/\sub/\f in {PVD/point-cloud diffusion/0.88, Grid-$8^3$/latent grid/0.63,
-                              3DILG/autoregressive/0.376}{
-      \node[anchor=east, align=right, font=\small] at ($(img.south west)!\f!(img.north west)$)
-        {\lab\\[-2pt]{\tiny\color{muted}\sub}};}
-    \node[anchor=east, align=right, font=\small, text=latent!70!black] at ($(img.south west)!0.121!(img.north west)$)
-      {\textbf{Ours}\\[-2pt]{\tiny\color{muted}diffusion on the set}};
-  \end{tikzpicture}
-
-  \medskip
-  \small Shape generation with no condition, for different models (all trained on full ShapeNet):
-  3DShape2VecSet appears to be the best generator.
-  \src{Fig. 9 of the paper.}
 \end{frame}
 
 % =====================================================================
@@ -756,6 +739,38 @@
 
   \small Order-invariant summary of each code (mean and std of each channel over latents), PCA.
   Distance between real and generated centres: airplanes 0.97 (real spread 0.64), chairs 0.25 (real spread 1.35).
+\end{frame}
+
+\begin{frame}{Backup: the diffusion process (EDM)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Training} on encoded sets $\mathbf z_0$ ($M\times\Co$, posterior samples)
+      \begin{itemize}\footnotesize
+        \item add noise: $\mathbf z_\sigma=\mathbf z_0+\sigma\boldsymbol\epsilon$,\ $\ln\sigma\sim\mathcal N(-1.2,\,1.2^2)$;
+        \item regress the clean set:
+          $\lambda(\sigma)\,\|D_\theta(\mathbf z_\sigma,\sigma,c)-\mathbf z_0\|^2$,\ $\lambda=\tfrac{\sigma^2+1}{\sigma^2}$;
+        \item preconditioning ($\sigma_{\text{data}}=1$):\\
+          $D_\theta=c_{\text{skip}}(\sigma)\,\mathbf z+c_{\text{out}}(\sigma)\,F_\theta\big(c_{\text{in}}(\sigma)\,\mathbf z,\ \tfrac14\ln\sigma,\ c\big)$.
+      \end{itemize}
+      \textbf{Network} $F_\theta$: 24 blocks of self-attention over the $M$ latents, cross-attention to $c$, MLP;
+      $\sigma$ enters through adaptive LayerNorm. No positional encoding: permutation equivariant.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small
+      \textbf{Sampling}
+      \begin{itemize}\footnotesize
+        \item start from $\mathbf z\sim\mathcal N(0,\,80^2 I)$;
+        \item solve the probability-flow ODE
+          $\dfrac{d\mathbf z}{d\sigma}=\dfrac{\mathbf z-D_\theta(\mathbf z,\sigma,c)}{\sigma}$
+          with Heun's 2nd-order method, 18 steps from $\sigma=80$ to $0.002$ ($\rho=7$ spacing), deterministic;
+        \item decode $\mathbf z_0$ with the stage-1 decoder, then marching cubes.
+      \end{itemize}
+      \textbf{Condition} $c$: one category embedding (55 classes) in the released model;
+      text, image or partial-scan features in the other tasks.
+    \end{column}
+  \end{columns}
+  \src{Karras et al., EDM (2022). Code: models\_class\_cond.py (EDMLoss, EDMPrecond, edm\_sampler).}
 \end{frame}
 
 \begin{frame}{References}
